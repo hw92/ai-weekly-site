@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sector Weekly W50</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --ink: #111827; --muted: #586174; --faint: #dfe3ea;
+    --accent: #2447b3; --accent-soft: #e8edfb; --read: #0f5f4a; --pill-bg: #eef1f6;
+    --up: #0b7a4b; --up-bg: #e3f4ea; --down: #b42318; --down-bg: #fbe9e7; --flat: #586174; --flat-bg: #eef1f6;
+    --tile-ring: rgba(17, 24, 39, 0.08);
+    --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0e1117; --surface: #161b24; --ink: #e6e9ef; --muted: #9aa3b4; --faint: #2a3140;
+      --accent: #93a9ff; --accent-soft: #1d2640; --read: #6fd3b3; --pill-bg: #1e2532;
+      --up: #5fd39a; --up-bg: #12301f; --down: #ff8a7a; --down-bg: #3a1a16; --flat: #9aa3b4; --flat-bg: #1e2532;
+      --tile-ring: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; padding: 32px 16px 56px; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  p { margin: 0; }
+  .mono, .meta, .date, .src, .who { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); }
+
+  /* Masthead */
+  header { display: grid; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 38px); line-height: 1.05; margin: 0; text-wrap: balance; }
+  .deck { color: var(--muted); max-width: 62ch; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 14px; }
+  .si { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 6px; }
+
+  /* Ticker chips: every number here is copied from market.json */
+  .tks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk { display: inline-flex; align-items: baseline; gap: 6px; padding: 1px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+        font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--flat-bg); color: var(--flat); }
+  .tk.up { background: var(--up-bg); color: var(--up); }
+  .tk.down { background: var(--down-bg); color: var(--down); }
+  .tk b { font-weight: 600; color: var(--ink); }
+
+  /* Market bar and chain strip */
+  .market { display: grid; gap: 10px; }
+  .market .label { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .lyr { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; text-decoration: none; background: var(--flat-bg); color: var(--flat); border: 1px solid transparent; }
+  .lyr:hover { border-color: currentColor; }
+  .lyr.up { background: var(--up-bg); color: var(--up); }
+  .lyr.down { background: var(--down-bg); color: var(--down); }
+  .lyr .n { font-size: 12px; line-height: 1.25; color: var(--ink); }
+  .lyr .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Source tile, kicker, pill */
+  .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px var(--tile-ring);
+          background: #1f2937; color: #fff; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+  .logo.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+  .logo svg { width: 16px; height: 16px; }
+  .t-filing { background: #003e6b; } .t-data { background: #0f766e; } .t-scoop { background: #7c3aed; } .t-analysis { background: #b45309; }
+  .t-social { background: #be185d; } .t-company { background: #24292f; } .t-policy { background: #b42318; } .t-cal { background: var(--accent); color: var(--surface); }
+  .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .who b { color: var(--ink); font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--pill-bg); color: var(--muted);
+          font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* This week */
+  .top { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px 22px 8px; }
+  .top ol { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+  .top li { counter-increment: rank; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; padding-block: 16px; border-top: 1px solid var(--faint); }
+  .top li:first-child { border-top: 0; padding-top: 0; }
+  .top li::before { content: counter(rank); font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--accent); }
+  .top h3 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  .top .body { display: grid; gap: 8px; }
+  .top .body p { max-width: 66ch; }
+  .read { color: var(--read); font-weight: 500; }
+  .read b, .look b { font-weight: 600; }
+  .look { font-size: 15px; }
+  .src { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+  /* The trend */
+  .trend { display: grid; gap: 18px; }
+  .trend h2 { margin: 0; }
+  .thread { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px; display: grid; gap: 12px; }
+  .thread .q { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .thread p { max-width: 66ch; }
+  .lean { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .lean b { color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .against { border-left: 3px solid var(--down); padding: 2px 0 2px 12px; }
+  .against b { color: var(--down); font-weight: 600; }
+  .sub { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 -4px; }
+  .qs { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 66ch; }
+  .reading { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .reading li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 14px; padding-top: 12px; border-top: 1px solid var(--faint); }
+  .reading .step { grid-row: span 2; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 3px; }
+  .reading a { font-weight: 500; }
+  .reading .why { font-size: 14.5px; color: var(--muted); }
+
+  .score { border: 1px solid var(--faint); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+  .verdict { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .verdict.held { color: var(--up); } .verdict.wrong { color: var(--down); } .verdict.open { color: var(--muted); }
+
+  /* Also this week */
+  .layers { display: grid; gap: 26px; }
+  .layer { display: grid; gap: 10px; scroll-margin-top: 16px; }
+  .layer + .layer { padding-top: 24px; border-top: 1px solid var(--faint); }
+  .layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .layer h3 { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0; }
+  .layer h3 .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .layer h3.up .p { color: var(--up); } .layer h3.down .p { color: var(--down); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .items li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+  .items .tk { justify-self: start; margin-top: 2px; }
+  .items p { max-width: 62ch; }
+  .quiet { color: var(--muted); font-style: italic; }
+
+  /* Coming up */
+  .ahead { background: var(--accent-soft); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+  .ahead h2 { margin: 0; }
+  .ahead .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
+  .ahead .when { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding-top: 3px; }
+
+  /* Sources */
+  .sources { display: grid; gap: 14px; border-top: 1px solid var(--faint); padding-top: 20px; }
+  .sources h2 { margin: 0; }
+  .sources h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+  .sources ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14.5px; }
+  .sources .why { color: var(--muted); }
+
+  footer { font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
+
+  @media (max-width: 520px) {
+    .top { padding: 18px 16px 4px; }
+    .top li { grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; }
+    .top h3 { font-size: 19px; }
+    .thread { padding: 18px 16px; }
+    .thread .q { font-size: 21px; }
+    .reading li, .items li { grid-template-columns: 1fr; }
+    .reading .step { grid-row: auto; }
+  }
+</style>
+<style>
+  .lang { margin-left: auto; text-transform: none; letter-spacing: 0; display: inline-flex; border: 1px solid var(--line, #d0d5dd); border-radius: 999px; overflow: hidden; }
+  .lang a, .lang b { padding: 2px 12px; text-decoration: none; font-weight: 500; }
+  .lang b { background: var(--ink, #111); color: var(--bg, #fff); }
+</style>
+<style>
+  .score { display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: start; border-top: 1px solid var(--faint); padding-top: 10px; }
+  .score .row p { margin: 0; max-width: 66ch; }
+  .score .v { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .score .v.held { color: var(--up); } .score .v.wrong { color: var(--down); } .score .v.open, .score .v.mixed { color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g></symbol>
+</defs></svg>
+
+<div class="page">
+
+  <header>
+    <div class="meta">
+      <span>AI Sector Weekly · No. 2</span>
+      <span>Week 50 · Dec 7 – 13, 2026</span>
+      <span class="lang" role="navigation" aria-label="Language"><b>EN</b><a href="index.zh.html" lang="zh-Hans">中文</a></span>
+    </div>
+    <h1>The Fed hikes and Nscale stalls · Nvidia's 10-Q lands · Broadcom rises against the tape</h1>
+    <p class="deck">The headlines take 20 seconds, the top five about 5 minutes, the whole page about 19 minutes. Prices are weekly moves to Friday's close.</p>
+
+    <div class="market" aria-label="The chain this week · equal-weight move per layer · tap a layer for its news">
+      <div class="tks">
+        <span class="tk down" data-ticker="SPY" data-pct="-3.1"><b>S&amp;P 500</b> −3.1%</span> <span class="tk down" data-ticker="QQQ" data-pct="-2.1"><b>Nasdaq 100</b> −2.1%</span> <span class="tk down" data-ticker="SMH" data-pct="-3.1"><b>Semis (SMH)</b> −3.1%</span> <span class="tk down" data-ticker="NVDA" data-pct="-8.1"><b>NVDA</b> −8.1%</span> <span class="tk down" data-ticker="MSFT" data-pct="-2.2"><b>MSFT</b> −2.2%</span> <span class="tk up" data-ticker="MU" data-pct="4.1"><b>MU</b> +4.1%</span>
+      </div>
+      <span class="label">The chain this week · equal-weight move per layer · tap a layer for its news</span>
+      <div class="chain">
+        <a class="lyr up" href="#layer-1-2" data-layer="1-2" data-pct="2.3"><span class="n">EDA and IP</span><span class="p">+2.3%</span></a>
+        <a class="lyr down" href="#layer-3" data-layer="3" data-pct="-3.8"><span class="n">Chip designers</span><span class="p">−3.8%</span></a>
+        <a class="lyr down" href="#layer-4" data-layer="4" data-pct="-6.8"><span class="n">Equipment</span><span class="p">−6.8%</span></a>
+        <a class="lyr down" href="#layer-5" data-layer="5" data-pct="-6.6"><span class="n">Foundry and packaging</span><span class="p">−6.6%</span></a>
+        <a class="lyr down" href="#layer-6" data-layer="6" data-pct="-5.3"><span class="n">Memory and storage</span><span class="p">−5.3%</span></a>
+        <a class="lyr down" href="#layer-7" data-layer="7" data-pct="-4.7"><span class="n">Networking and optics</span><span class="p">−4.7%</span></a>
+        <a class="lyr down" href="#layer-8a" data-layer="8a" data-pct="-9.4"><span class="n">Servers and ODMs</span><span class="p">−9.4%</span></a>
+        <a class="lyr down" href="#layer-8b" data-layer="8b" data-pct="-7.8"><span class="n">Power, cooling and grid</span><span class="p">−7.8%</span></a>
+        <a class="lyr down" href="#layer-8c" data-layer="8c" data-pct="-2.7"><span class="n">Analog and power chips</span><span class="p">−2.7%</span></a>
+        <a class="lyr down" href="#layer-8d" data-layer="8d" data-pct="-10.1"><span class="n">Data center real estate</span><span class="p">−10.1%</span></a>
+        <a class="lyr down" href="#layer-9" data-layer="9" data-pct="-4.5"><span class="n">Cloud and neoclouds</span><span class="p">−4.5%</span></a>
+        <a class="lyr down" href="#layer-10-11" data-layer="10-11" data-pct="-0.3"><span class="n">Models, software and adoption</span><span class="p">−0.3%</span></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="top" aria-labelledby="top-h">
+    <h2 id="top-h">This week</h2>
+    <ol>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-scoop" aria-hidden="true">FIN</span>
+              <span class="who"><b>Federal Reserve, TechCrunch, CoreWeave</b> · Dec 7–11</span>
+              <a class="pill" href="#layer-8d" style="text-decoration:none">Data center real estate</a>
+            </div>
+            <h3>Fed hikes, Nscale halts Anthropic's campus; neoclouds and builders sink</h3>
+          </div>
+          <p>The Fed raised rates to 4–4¼% on Dec 9, and the median projection has two more in 2027. The same day Nscale began a "managed ramp-down" at its Monarch campus in West Virginia, where Anthropic agreed a six-year, $45bn deal, while it looks for project financing it now hopes to close in the first quarter. CoreWeave had already sold $3bn of stock and warrants to Jane Street on Dec 7. Dec 10 did the damage: CNBC counted only 29 S&amp;P 500 stocks up.</p>
+          <div class="tks"><span class="tk down" data-ticker="APLD" data-pct="-26.4"><b>APLD</b> −26.4%</span> <span class="tk down" data-ticker="IREN" data-pct="-16.7"><b>IREN</b> −16.7%</span> <span class="tk down" data-ticker="WULF" data-pct="-16.2"><b>WULF</b> −16.2%</span> <span class="tk down" data-ticker="CRWV" data-pct="-15.0"><b>CRWV</b> −15.0%</span> <span class="tk down" data-ticker="NBIS" data-pct="-17.1"><b>NBIS</b> −17.1%</span> <span class="tk down" data-ticker="DELL" data-pct="-15.3"><b>DELL</b> −15.3%</span></div>
+          <p class="read"><b>Read:</b> Last week's tenant problem became a lender problem. A funded, named lab campus stopped for money in the week rates rose. The converted miners fell hardest because their tenants borrow. Oracle on Dec 14 is the test of whether a big landlord can still turn backlog into cash.</p>
+          <p class="look"><b>Look at:</b> <b>ORCL</b> reports Dec 14: remaining performance obligations against free cash flow · <b>CRWV</b> leaves the Nasdaq-100 on Dec 21, the day Anthropic joins · <b>EQIX</b> the investment-grade landlord fell far less than the miners.</p>
+          <div class="src"><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">Federal Reserve: FOMC statement, Dec 9</a> · <a href="https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/">TechCrunch: Nscale's Anthropic data center on hold</a> · <a href="https://thenextweb.com/news/nscale-monarch-campus-pause-anthropic-anyscale-deal-ends">The Next Web: Nscale pauses Monarch, Anyscale deal ends</a> · <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000490/exhibit991-pricingpressrel.htm">CoreWeave: pricing of $3bn offering (SEC)</a> · <a href="https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html">CNBC: market updates, Dec 10</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-filing" aria-hidden="true">SEC</span>
+              <span class="who"><b>Nvidia 10-Q, House Intelligence Committee</b> · Dec 9–11</span>
+              <a class="pill" href="#layer-3" style="text-decoration:none">Chip designers</a>
+            </div>
+            <h3>Nvidia's 10-Q lands: three federal probes, conditional neocloud deals, Huang back</h3>
+          </div>
+          <p>Nvidia filed its delayed 10-Q on Dec 9. The SEC, the Justice Department and Commerce are investigating matters tied to Megaspeed and export compliance. The filing says neocloud partners have faced delays in raising capital, and that Nvidia's commitments to them take effect only once they secure financing. Huang, rehired as CEO in November, told a closed House hearing on Dec 10 that Nvidia will keep ownership of systems it supplies to cloud providers. Rep. Waters asked the SEC whether it is investigating the reinstatement.</p>
+          <div class="tks"><span class="tk down" data-ticker="NVDA" data-pct="-8.1"><b>NVDA</b> −8.1%</span> <span class="tk down" data-ticker="AMD" data-pct="-6.8"><b>AMD</b> −6.8%</span> <span class="tk down" data-ticker="TSM" data-pct="-7.7"><b>TSM</b> −7.7%</span> <span class="tk down" data-ticker="SMCI" data-pct="-12.0"><b>SMCI</b> −12.0%</span> <span class="tk down" data-ticker="DELL" data-pct="-15.3"><b>DELL</b> −15.3%</span></div>
+          <p class="read"><b>Read:</b> We called this a company problem last week; this week the chain fell with it. The filing makes Nvidia a counterparty story: its support for neoclouds is conditional, and owning the boxes removes collateral the borrowers pledge. What would change it: a closed SEC inquiry, or neocloud financings closing.</p>
+          <p class="look"><b>Look at:</b> <b>DELL</b> if Nvidia owns the systems, the server maker's place in the deal is open · <b>AMD</b> fell with Nvidia this time: no rotation inside compute · <b>TSM</b> Nvidia is re-examining chip sales in Taiwan.</p>
+          <div class="src"><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia: 10-Q for the quarter ended Oct 25 (SEC)</a> · <a href="https://www.cnbc.com/2026/12/10/nvidia-10-q-jensen-huang-investigations.html">CNBC: Nvidia's 10-Q details the investigations</a> · <a href="https://techcrunch.com/2026/12/10/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion/">TechCrunch: Huang's plan to stop chip diversion</a> · <a href="https://www.cnbc.com/2026/12/11/nvidia-10-q-jensen-huang-reinstatement-trump-sec.html">CNBC: Waters asks the SEC about Huang's reinstatement</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">AVGO</span>
+              <span class="who"><b>Broadcom results</b> · Dec 9</span>
+              <a class="pill" href="#layer-3" style="text-decoration:none">Chip designers</a>
+            </div>
+            <h3>Broadcom lifts its FY27 AI outlook to $125bn and rises against the tape</h3>
+          </div>
+          <p>Fourth-quarter revenue was $35.4bn, up 97%; AI semiconductor revenue was $22.3bn, up 245%. Broadcom guides first-quarter revenue to $38.7bn, with $26bn from AI chips, and raised its fiscal 2027 AI revenue outlook to $125bn from $115bn. Custom accelerators are about 75% of AI revenue, by The Next Platform's count. The Register reports Broadcom expects to exit 2028 with five custom-accelerator customers.</p>
+          <div class="tks"><span class="tk up" data-ticker="AVGO" data-pct="10.6"><b>AVGO</b> +10.6%</span> <span class="tk down" data-ticker="2454.TW" data-pct="-9.5"><b>2454.TW</b> −9.5%</span> <span class="tk down" data-ticker="MRVL" data-pct="-2.0"><b>MRVL</b> −2.0%</span> <span class="tk down" data-ticker="GOOGL" data-pct="-5.8"><b>GOOGL</b> −5.8%</span> <span class="tk down" data-ticker="TSM" data-pct="-7.7"><b>TSM</b> −7.7%</span></div>
+          <p class="read"><b>Read:</b> In a week that punished anything financed by others, the market paid for the custom-chip supplier whose customers pay from their own cash flow. That is the D02 argument in price form. But MediaTek, the other TPU partner, fell: investors are picking the incumbent, not the category.</p>
+          <p class="look"><b>Look at:</b> <b>2454.TW</b> the other custom-chip supplier fell hard in the Taiwan sell-off · <b>MRVL</b> held up better than the layer · <b>GOOGL</b> the biggest custom-chip buyer fell while its supplier rose.</p>
+          <div class="src"><a href="https://www.sec.gov/Archives/edgar/data/0001730168/000173016826000089/avgo-11012026x8kxex99.htm">Broadcom: fourth-quarter fiscal 2026 results (SEC)</a> · <a href="https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html">CNBC: Broadcom raises its AI revenue outlook</a> · <a href="https://www.nextplatform.com/compute/2026/12/11/the-ai-xpu-business-is-still-accelerating-at-broadcom/5315969">The Next Platform: the AI XPU business is still accelerating at Broadcom</a> · <a href="https://www.theregister.com/systems/2026/12/10/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-chips-are-more-efficient/5315779">The Register: Broadcom on custom chips against GPUs</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-data" aria-hidden="true">MEM</span>
+              <span class="who"><b>Bernstein, TrendForce, Korea trade data</b> · Dec 7–11</span>
+              <a class="pill" href="#layer-6" style="text-decoration:none">Memory and storage</a>
+            </div>
+            <h3>Bernstein calls the memory peak; NAND spot drops a fifth, Sandisk sinks</h3>
+          </div>
+          <p>Bernstein cut Micron to Market Perform on Dec 7, lowering its target to $760 from $1,300: it expects DRAM and NAND prices to peak within six to twelve months and normalise in 2028. TrendForce's 512Gb NAND wafer spot price fell 20.46% in the week to Dec 7, on traders selling inventory. Against that, Korea's chip exports for Dec 1–10 were $18.1bn, up 243.8% from a year earlier.</p>
+          <div class="tks"><span class="tk down" data-ticker="SNDK" data-pct="-16.5"><b>SNDK</b> −16.5%</span> <span class="tk up" data-ticker="MU" data-pct="4.1"><b>MU</b> +4.1%</span> <span class="tk down" data-ticker="000660.KS" data-pct="-7.0"><b>000660.KS</b> −7.0%</span> <span class="tk down" data-ticker="005930.KS" data-pct="-6.8"><b>005930.KS</b> −6.8%</span> <span class="tk down" data-ticker="WDC" data-pct="-3.7"><b>WDC</b> −3.7%</span></div>
+          <p class="read"><b>Read:</b> The market drew the line we drew last week: NAND is breaking, DRAM is not yet. Micron finished the week up after its downgrade; Sandisk led the fall. The 2028 peak is now a named sell-side call. Micron's Dec 17 guide decides whether it becomes consensus.</p>
+          <p class="look"><b>Look at:</b> <b>MU</b> reports Dec 17: how much of 2027 supply is already contracted · <b>SNDK</b> spot is now well below where contract prices sit · <b>000660.KS</b> fell in Seoul's Dec 11 sell-off despite record exports.</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/07/micron-downgraded-by-bernstein-on-expected-dram-chip-pricing-peak-.html">CNBC: Bernstein downgrades Micron on a DRAM price peak</a> · <a href="https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/">TrendForce: NAND wafer spot prices tumble 20.46%, Dec 9</a> · <a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">ADBE</span>
+              <span class="who"><b>Adobe results</b> · Dec 9</span>
+              <a class="pill" href="#layer-10-11" style="text-decoration:none">Models, software and adoption</a>
+            </div>
+            <h3>Adobe beats, guides recurring revenue up about 3%; Bernstein walks away</h3>
+          </div>
+          <p>Adobe's fourth-quarter revenue was $6.87bn, up 11%, and total annual recurring revenue ended the year at $28.10bn, up 9.5%. For fiscal 2027 it guides revenue to $27.90–28.10bn, including about $520m from a 53rd week, and ending recurring revenue up about 3%. AI-first revenue passed $450m in fiscal 2026. Bernstein downgraded the stock to Market Perform on Dec 10.</p>
+          <div class="tks"><span class="tk down" data-ticker="ADBE" data-pct="-4.9"><b>ADBE</b> −4.9%</span> <span class="tk down" data-ticker="NOW" data-pct="-10.5"><b>NOW</b> −10.5%</span> <span class="tk down" data-ticker="CRM" data-pct="-8.7"><b>CRM</b> −8.7%</span> <span class="tk down" data-ticker="DDOG" data-pct="-11.4"><b>DDOG</b> −11.4%</span> <span class="tk down" data-ticker="SNOW" data-pct="-9.6"><b>SNOW</b> −9.6%</span> <span class="tk up" data-ticker="APP" data-pct="15.8"><b>APP</b> +15.8%</span></div>
+          <p class="read"><b>Read:</b> The cleanest evidence yet for the seat-pricing bear case: recurring-revenue growth falls by two-thirds while AI revenue is still small. But the usage names fell as much this week, so rates and risk appetite, not pricing model, set software prices. AppLovin, selling ads, was the exception.</p>
+          <p class="look"><b>Look at:</b> <b>ACN</b> reports Dec 17: are enterprises spending on agents or cutting services · <b>NOW</b> the seat-priced platform fell more than Adobe · <b>APP</b> upgraded by JPMorgan on Dec 11.</p>
+          <div class="src"><a href="https://www.sec.gov/Archives/edgar/data/0000796343/000079634326000177/adbeex991q426.htm">Adobe: fourth-quarter fiscal 2026 results (SEC)</a> · <a href="https://constellationr.com/insights/news/adobe-delivers-strong-q4-ai-worries-persist">Constellation Research: Adobe strong Q4, AI worries persist</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="trend" aria-labelledby="trend-h">
+    <h2 id="trend-h"><svg class="si" aria-hidden="true"><use href="#i-trend"/></svg>The trend</h2>
+    <p style="max-width:66ch">Every layer fell except EDA and IP. The further a name sat from its own cash flow, the more it fell: the neocloud landlords and servers led the drop. Three debates moved, and last week's reads are scored below.</p>
+
+    <article class="thread" id="d07">
+      <span class="pill" style="justify-self:start">D07 · Financing</span>
+      <p class="q">With rates rising, who still lends to the neoclouds?</p>
+      <p><b>What moved it.</b> Three facts in three days. The Fed raised rates and projected more (<a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">Federal Reserve: FOMC statement, Dec 9</a>). Nscale paused Anthropic's West Virginia campus for lack of project financing, postponed its listing and dropped a $1.65bn Anyscale deal, Bloomberg reported (<a href="https://thenextweb.com/news/nscale-monarch-campus-pause-anthropic-anyscale-deal-ends">The Next Web: Nscale pauses Monarch, Anyscale deal ends</a>). Nvidia's 10-Q says neocloud partners "have experienced, and may continue to experience, delays or changes in planned capital raising" (<a href="https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/">TechCrunch: Nscale's Anthropic data center on hold</a>), and its commitments to them depend on that financing. CoreWeave raised $3bn of equity rather than debt, from a single investor that is also a compute customer (<a href="https://www.ifre.com/equities/2523488/coreweave-sells-volatility-to-jane-street-in-us3bn-equity-plus-warrant-financing">IFR: CoreWeave sells volatility to Jane Street</a>). Prices agreed: data-center real estate and servers were the two worst layers, and the converted bitcoin miners led the fall.</p>
+      <p class="lean">Lean: <b>leaning bear</b> · unchanged · moved further toward bear; one week of evidence does not make it bear</p>
+      <p class="against"><b>The other side.</b> Money is still there for the stronger names: CoreWeave's raise covers its parent-level needs through 2027, IFR reports, and the investor also committed to about $6bn of compute. Morningstar argues Nvidia's neocloud commitments are small against its cash flow and that demand still exceeds supply, so chips go to better-funded buyers (<a href="https://www.morningstar.com.au/markets/nvidia-turmoil-tests-ais-circular-funding-loop">Morningstar: Nvidia turmoil tests AI's circular funding loop</a>). Ciena's CFO says supply and demand will not balance before 2028 (<a href="https://www.sdxcentral.com/news/ai-demand-drives-ciena-revenue-growth-but-109b-backlog-sees-supply-chain-pressures-mount/">SDxCentral: Ciena's $10.9bn backlog and supply pressure</a>).</p>
+      <div class="tks"><span class="tk down" data-ticker="CRWV" data-pct="-15.0"><b>CRWV</b> −15.0%</span> <span class="tk down" data-ticker="NBIS" data-pct="-17.1"><b>NBIS</b> −17.1%</span> <span class="tk down" data-ticker="APLD" data-pct="-26.4"><b>APLD</b> −26.4%</span> <span class="tk down" data-ticker="IREN" data-pct="-16.7"><b>IREN</b> −16.7%</span> <span class="tk down" data-ticker="WULF" data-pct="-16.2"><b>WULF</b> −16.2%</span> <span class="tk down" data-ticker="ORCL" data-pct="-0.3"><b>ORCL</b> −0.3%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Oracle reports Dec 14. How much of its remaining performance obligations is due within twelve months, and does operating cash flow cover capex? Read the cash-flow statement, not the backlog headline.</li>
+        <li>Does Nscale close financing in the first quarter, and does Anthropic's exit right on missed power-delivery deadlines come into play? Watch for an Anthropic statement on its West Virginia capacity.</li>
+        <li>CoreWeave leaves the Nasdaq-100 on Dec 21 (Nasdaq, Dec 11). How much passive selling does that force, against the buying of Anthropic the same morning?</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/">TechCrunch: Nscale's Anthropic data center on hold</a><span class="why">Nscale's pause and Nvidia's filing language in one read. 4 min.</span></li>
+        <li><span class="step">The data</span><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia: 10-Q for the quarter ended Oct 25 (SEC)</a><span class="why">The 10-Q: commitments, guarantees and the conditions on them. Search for neocloud. 20 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://www.ifre.com/equities/2523488/coreweave-sells-volatility-to-jane-street-in-us3bn-equity-plus-warrant-financing">IFR: CoreWeave sells volatility to Jane Street</a><span class="why">How CoreWeave financed itself this time, and what it cost. 5 min.</span></li>
+        <li><span class="step">The other side</span><a href="https://www.morningstar.com.au/markets/nvidia-turmoil-tests-ais-circular-funding-loop">Morningstar: Nvidia turmoil tests AI's circular funding loop</a><span class="why">Why the funding loop may hold. 6 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d03">
+      <span class="pill" style="justify-self:start">D03 · Memory</span>
+      <p class="q">Is the 2028 memory peak now the consensus?</p>
+      <p><b>What moved it.</b> Bernstein called a price peak within six to twelve months (<a href="https://www.cnbc.com/2026/12/07/micron-downgraded-by-bernstein-on-expected-dram-chip-pricing-peak-.html">CNBC: Bernstein downgrades Micron on a DRAM price peak</a>). NAND spot fell by a fifth in a week, and DDR4 spot also slipped (<a href="https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/">TrendForce: NAND wafer spot prices tumble 20.46%, Dec 9</a>). The volume data still says tight: Korea's chip exports for the first ten days of December were up 243.8% (<a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a>), and TSMC's November revenue rose 63.5% from a year earlier (<a href="https://pr.tsmc.com/english/news/3361">TSMC: November 2026 revenue</a>). Prices split the layer: Micron rose, Sandisk led the fall, and SK hynix fell in Seoul's Dec 11 sell-off (<a href="https://www.koreatimes.co.kr/economy/others/20261211/kospi-plunges-over-5-as-wall-street-sell-off-broadens">Korea Times: Kospi plunges as Wall Street sell-off broadens, Dec 11</a>).</p>
+      <p class="lean">Lean: <b>leaning bull</b> for 2027 DRAM and HBM · unchanged · NAND has turned; the 2028 argument now has a named bear</p>
+      <p class="against"><b>The other side.</b> The bull case is that spot is a trader's market and contract prices run on long-term agreements: Goldman, upgrading Micron on Dec 3, put its case on DRAM staying tight through 2027. Korea's export growth has not slowed.</p>
+      <div class="tks"><span class="tk up" data-ticker="MU" data-pct="4.1"><b>MU</b> +4.1%</span> <span class="tk down" data-ticker="SNDK" data-pct="-16.5"><b>SNDK</b> −16.5%</span> <span class="tk down" data-ticker="000660.KS" data-pct="-7.0"><b>000660.KS</b> −7.0%</span> <span class="tk down" data-ticker="005930.KS" data-pct="-6.8"><b>005930.KS</b> −6.8%</span> <span class="tk down" data-ticker="WDC" data-pct="-3.7"><b>WDC</b> −3.7%</span> <span class="tk down" data-ticker="STX" data-pct="-6.2"><b>STX</b> −6.2%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Micron reports Dec 17 (consensus revenue about $62bn). What share of 2027 bits is under agreement, and what does it say about 2028 capacity?</li>
+        <li>Do December NAND contract prices follow spot down? TrendForce's November forecast had first-quarter contracts flat to down 5%.</li>
+        <li>Korea's Dec 1–20 exports come on Dec 21. Is chip growth still above the November pace?</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://www.cnbc.com/2026/12/07/micron-downgraded-by-bernstein-on-expected-dram-chip-pricing-peak-.html">CNBC: Bernstein downgrades Micron on a DRAM price peak</a><span class="why">Bernstein's peak call. 3 min.</span></li>
+        <li><span class="step">The data</span><a href="https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/">TrendForce: NAND wafer spot prices tumble 20.46%, Dec 9</a><span class="why">This week's spot prices by product. 3 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a><span class="why">Korea's first ten days of December. 3 min.</span></li>
+        <li><span class="step">The skeptic view</span><a href="https://www.trendforce.com/presscenter/news/20261119-13314.html">TrendForce: NAND contract price forecast, Nov 19</a><span class="why">TrendForce's call that NAND contract prices turn down. 4 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d05">
+      <span class="pill" style="justify-self:start">D05 · Power</span>
+      <p class="q">Is the power-scarcity trade peaking?</p>
+      <p><b>What moved it.</b> Texas's grid operator audited the queue of large loads and disqualified 18 projects of about 11 GW for weak land control, no long-lead equipment orders, no binding customer contract or thin financial security (<a href="https://fortune.com/2026/12/11/texas-greg-abbott-data-center-audit-ercot-no-customers-hinojosa/">Fortune: Texas audit finds data centers with no customers</a>; <a href="https://www.bisnow.com/news/national/data-center-development/texas-presses-pause-on-18-data-center-projects-grid-connection-after-audit">Bisnow: Texas pauses grid connections for 18 projects</a>). JPMorgan cut GE Vernova to Neutral on Dec 7, the second downgrade in a week after Redburn's, and Wolfe cut Eaton on Dec 8. Bloom gave back the SpaceX-permit rally with no order announced. The layer was the third-worst in the chain.</p>
+      <p class="lean">Lean: <b>balanced</b> · unchanged · moved toward bear for power names; the audit removed speculative demand, not real demand</p>
+      <p class="against"><b>The other side.</b> The audit cleared most projects and only struck those that could not show land, orders or customers; the projects that remain are the bankable ones. Firm power is still scarce for the builds that are funded, and the turbine backlog is years long.</p>
+      <div class="tks"><span class="tk down" data-ticker="GEV" data-pct="-12.8"><b>GEV</b> −12.8%</span> <span class="tk down" data-ticker="ETN" data-pct="-6.5"><b>ETN</b> −6.5%</span> <span class="tk down" data-ticker="BE" data-pct="-18.4"><b>BE</b> −18.4%</span> <span class="tk down" data-ticker="VRT" data-pct="-10.1"><b>VRT</b> −10.1%</span> <span class="tk down" data-ticker="PWR" data-pct="-9.0"><b>PWR</b> −9.0%</span> <span class="tk down" data-ticker="VST" data-pct="-2.8"><b>VST</b> −2.8%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Texas regulators discuss ERCOT's new study schedule on Dec 17. Do approvals restart, and how many GW clear?</li>
+        <li>JPMorgan's case is that turbine orders and customer prepayments have peaked. GE Vernova's next order report will show it: compare gas-power orders with backlog.</li>
+        <li>Does any of Bloom's SpaceX filing become a signed order before the new Texas governor takes office on Jan 19?</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://fortune.com/2026/12/11/texas-greg-abbott-data-center-audit-ercot-no-customers-hinojosa/">Fortune: Texas audit finds data centers with no customers</a><span class="why">What the Texas audit found. 5 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://www.bisnow.com/news/national/data-center-development/texas-presses-pause-on-18-data-center-projects-grid-connection-after-audit">Bisnow: Texas pauses grid connections for 18 projects</a><span class="why">The 18 projects and the grid queue. 4 min; paywalled.</span></li>
+        <li><span class="step">The data</span><a href="https://s25.q4cdn.com/550667411/files/doc_news/Ciena-Reports-Fiscal-Fourth-Quarter-2026-and-Year-End-Financial-Results-2026.pdf">Ciena: fiscal fourth-quarter 2026 results</a><span class="why">A supplier's view: Ciena's backlog and guide. 6 min.</span></li>
+        <li><span class="step">The skeptic view</span><a href="https://www.sdxcentral.com/news/ai-demand-drives-ciena-revenue-growth-but-109b-backlog-sees-supply-chain-pressures-mount/">SDxCentral: Ciena's $10.9bn backlog and supply pressure</a><span class="why">Ciena's CFO on why supply stays short until 2028. 4 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread score" id="scorecard">
+      <span class="pill" style="justify-self:start">Scorecard · W49</span>
+      <p class="q">How last week's reads did</p>
+      <div class="row"><p><b>Nvidia (W49):</b> "a controls problem, not a demand problem"; money moves to AMD and Marvell.</p><span class="v wrong">Wrong</span><div><div class="tks"><span class="tk down" data-ticker="NVDA" data-pct="-8.1"><b>NVDA</b> −8.1%</span> <span class="tk down" data-ticker="AMD" data-pct="-6.8"><b>AMD</b> −6.8%</span> <span class="tk down" data-ticker="MRVL" data-pct="-2.0"><b>MRVL</b> −2.0%</span></div></div><p>The chain followed Nvidia down; only Marvell held up.</p></div>
+      <div class="row"><p><b>OpenAI (W49):</b> tenant risk "is not priced" in the neoclouds; Oracle is the test.</p><span class="v held">Held</span><div><div class="tks"><span class="tk down" data-ticker="CRWV" data-pct="-15.0"><b>CRWV</b> −15.0%</span> <span class="tk down" data-ticker="NBIS" data-pct="-17.1"><b>NBIS</b> −17.1%</span> <span class="tk down" data-ticker="ORCL" data-pct="-0.3"><b>ORCL</b> −0.3%</span></div></div><p>The neoclouds fell hardest of any cloud names. Oracle's test comes Dec 14.</p></div>
+      <div class="row"><p><b>Memory (W49):</b> the DRAM and HBM case is strong, NAND is not; watch Sandisk.</p><span class="v held">Held</span><div><div class="tks"><span class="tk up" data-ticker="MU" data-pct="4.1"><b>MU</b> +4.1%</span> <span class="tk down" data-ticker="SNDK" data-pct="-16.5"><b>SNDK</b> −16.5%</span> <span class="tk down" data-ticker="STX" data-pct="-6.2"><b>STX</b> −6.2%</span></div></div><p>Micron rose; Sandisk fell most in the layer.</p></div>
+      <div class="row"><p><b>Software (W49):</b> usage-priced beats seat-priced; Adobe is the next test.</p><span class="v mixed">Mixed</span><div><div class="tks"><span class="tk down" data-ticker="SNOW" data-pct="-9.6"><b>SNOW</b> −9.6%</span> <span class="tk down" data-ticker="MDB" data-pct="-3.0"><b>MDB</b> −3.0%</span> <span class="tk down" data-ticker="ADBE" data-pct="-4.9"><b>ADBE</b> −4.9%</span></div></div><p>Adobe's guide confirmed the seat problem, but Snowflake fell more: usage pricing did not protect the stock.</p></div>
+      <div class="row"><p><b>Power (W49):</b> Bloom's move rests on "a filing, not an order"; turbine names need the grid to say yes.</p><span class="v held">Held</span><div><div class="tks"><span class="tk down" data-ticker="BE" data-pct="-18.4"><b>BE</b> −18.4%</span> <span class="tk down" data-ticker="GEV" data-pct="-12.8"><b>GEV</b> −12.8%</span> <span class="tk down" data-ticker="PWR" data-pct="-9.0"><b>PWR</b> −9.0%</span></div></div><p>No order came; Bloom gave back its gain and GE Vernova took a second downgrade.</p></div>
+    </article>
+
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h"><svg class="si" aria-hidden="true"><use href="#i-layers"/></svg>Also this week</h2>
+    <div class="layers">
+      <div class="layer" id="layer-1-2">
+        <div class="layer-head">
+          <h3 class="up" data-layer="1-2" data-pct="2.3">EDA and IP<span class="p">+2.3%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="SNPS" data-pct="7.0"><b>Best</b> SNPS +7.0%</span> <span class="tk down" data-ticker="ARM" data-pct="-2.8"><b>Worst</b> ARM −2.8%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="SNPS" data-pct="7.0"><b>SNPS</b> +7.0%</span><p>Fourth-quarter revenue $2.612bn; backlog about $14bn. Fiscal 2027 guide of $11.10–11.20bn revenue and $19.04–19.12 non-GAAP EPS, the same as at its investor day; it assumes no change in export rules. <a href="https://www.sec.gov/Archives/edgar/data/0000883241/000119312526491035/d165275dex991.htm">Synopsys: fourth-quarter fiscal 2026 results (SEC)</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-3">
+        <div class="layer-head">
+          <h3 class="down" data-layer="3" data-pct="-3.8">Chip designers<span class="p">−3.8%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="AVGO" data-pct="10.6"><b>Best</b> AVGO +10.6%</span> <span class="tk down" data-ticker="2454.TW" data-pct="-9.5"><b>Worst</b> 2454.TW −9.5%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="NVDA" data-pct="-8.1"><b>NVDA</b> −8.1%</span><p>See This week, item 2. China including Hong Kong was over $11bn of revenue last quarter, close to 10%. <a href="https://www.cnbc.com/2026/12/10/nvidia-10-q-jensen-huang-investigations.html">CNBC: Nvidia's 10-Q details the investigations</a></p></li>
+          <li><span class="tk down" data-ticker="2454.TW" data-pct="-9.5"><b>2454.TW</b> −9.5%</span><p>No company news found. It fell in Taiwan's Dec 11 sell-off, the sixth-largest point loss on record for the index. <a href="https://focustaiwan.tw/business/202612110012">Focus Taiwan: Taiex posts sixth-largest point loss, Dec 11</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-4">
+        <div class="layer-head">
+          <h3 class="down" data-layer="4" data-pct="-6.8">Equipment<span class="p">−6.8%</span></h3>
+          <span class="tks"><span class="tk down" data-ticker="ASML" data-pct="-0.8"><b>Best</b> ASML −0.8%</span> <span class="tk down" data-ticker="CAMT" data-pct="-14.4"><b>Worst</b> CAMT −14.4%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="CAMT" data-pct="-14.4"><b>CAMT</b> −14.4%</span><p>No company news found. Goldman's Dec 3 Sell call cited its China exposure; the chip-export bills folded into the defence bill stalled when the House rejected its rule on Dec 10. <a href="https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html">CNBC: Congress tries to squeeze chip export controls through</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-5">
+        <div class="layer-head">
+          <h3 class="down" data-layer="5" data-pct="-6.6">Foundry and packaging<span class="p">−6.6%</span></h3>
+          <span class="tks"><span class="tk down" data-ticker="0981.HK" data-pct="-1.6"><b>Best</b> 0981.HK −1.6%</span> <span class="tk down" data-ticker="3711.TW" data-pct="-15.4"><b>Worst</b> 3711.TW −15.4%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="TSM" data-pct="-7.7"><b>TSM</b> −7.7%</span><p>November revenue NT$561.91bn, up 63.5% from a year earlier and down 4.3% from October. The stock fell in the Dec 11 Taiwan sell-off. <a href="https://pr.tsmc.com/english/news/3361">TSMC: November 2026 revenue</a> · <a href="https://focustaiwan.tw/business/202612110012">Focus Taiwan: Taiex posts sixth-largest point loss, Dec 11</a></p></li>
+          <li><span class="tk down" data-ticker="3711.TW" data-pct="-15.4"><b>3711.TW</b> −15.4%</span><p>No company news found for the move; it fell with the Taiwan market on Dec 11. <a href="https://focustaiwan.tw/business/202612110012">Focus Taiwan: Taiex posts sixth-largest point loss, Dec 11</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-6">
+        <div class="layer-head">
+          <h3 class="down" data-layer="6" data-pct="-5.3">Memory and storage<span class="p">−5.3%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="MU" data-pct="4.1"><b>Best</b> MU +4.1%</span> <span class="tk down" data-ticker="SNDK" data-pct="-16.5"><b>Worst</b> SNDK −16.5%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="MU" data-pct="4.1"><b>MU</b> +4.1%</span><p>Bernstein downgraded to Market Perform on Dec 7, yet the stock rose on the week. Reports Dec 17. See This week, item 4. <a href="https://www.cnbc.com/2026/12/07/micron-downgraded-by-bernstein-on-expected-dram-chip-pricing-peak-.html">CNBC: Bernstein downgrades Micron on a DRAM price peak</a> · <a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/default.aspx">Micron: fiscal first-quarter results date</a></p></li>
+          <li><span class="tk down" data-ticker="SNDK" data-pct="-16.5"><b>SNDK</b> −16.5%</span><p>See This week, item 4: NAND spot fell 20.46% in a week. <a href="https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/">TrendForce: NAND wafer spot prices tumble 20.46%, Dec 9</a></p></li>
+          <li><span class="tk down" data-ticker="000660.KS" data-pct="-7.0"><b>000660.KS</b> −7.0%</span><p>Fell with the Kospi on Dec 11 despite record early-December chip exports. <a href="https://www.koreatimes.co.kr/economy/others/20261211/kospi-plunges-over-5-as-wall-street-sell-off-broadens">Korea Times: Kospi plunges as Wall Street sell-off broadens, Dec 11</a> · <a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-7">
+        <div class="layer-head">
+          <h3 class="down" data-layer="7" data-pct="-4.7">Networking and optics<span class="p">−4.7%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="CSCO" data-pct="7.4"><b>Best</b> CSCO +7.4%</span> <span class="tk down" data-ticker="CRDO" data-pct="-13.6"><b>Worst</b> CRDO −13.6%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="CIEN" data-pct="-12.6"><b>CIEN</b> −12.6%</span><p>Fourth-quarter revenue $1.80bn, up 33%; an inventory charge cut gross margin by about 3.4 points. Guides fiscal 2027 to $8.60bn; backlog $10.9bn. The stock fell after the report. <a href="https://s25.q4cdn.com/550667411/files/doc_news/Ciena-Reports-Fiscal-Fourth-Quarter-2026-and-Year-End-Financial-Results-2026.pdf">Ciena: fiscal fourth-quarter 2026 results</a> · <a href="https://www.sdxcentral.com/news/ai-demand-drives-ciena-revenue-growth-but-109b-backlog-sees-supply-chain-pressures-mount/">SDxCentral: Ciena's $10.9bn backlog and supply pressure</a></p></li>
+          <li><span class="tk up" data-ticker="CSCO" data-pct="7.4"><b>CSCO</b> +7.4%</span><p>No company news found for the move.</p></li>
+          <li><span class="tk up" data-ticker="COHR" data-pct="4.7"><b>COHR</b> +4.7%</span><p>No company news found for the move.</p></li>
+          <li><span class="tk down" data-ticker="CRDO" data-pct="-13.6"><b>CRDO</b> −13.6%</span><p>No company news found; it fell with AI hardware on the financing news.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8a">
+        <div class="layer-head">
+          <h3 class="down" data-layer="8a" data-pct="-9.4">Servers and ODMs<span class="p">−9.4%</span></h3>
+          <span class="tks"><span class="tk down" data-ticker="2382.TW" data-pct="-3.1"><b>Best</b> 2382.TW −3.1%</span> <span class="tk down" data-ticker="DELL" data-pct="-15.3"><b>Worst</b> DELL −15.3%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="DELL" data-pct="-15.3"><b>DELL</b> −15.3%</span><p>No company news found. It supplies the neoclouds that sold off, and Nvidia's plan to keep ownership of systems at cloud providers leaves the server maker's role open (see item 2). <a href="https://trendforce.com/news/2026/12/11/news-nvidia-eyes-shift-to-ai-hardware-rentals-for-regional-clouds-whats-at-stake-for-neoclouds-and-team-green">TrendForce: Nvidia eyes hardware rentals for regional clouds</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8b">
+        <div class="layer-head">
+          <h3 class="down" data-layer="8b" data-pct="-7.8">Power, cooling and grid<span class="p">−7.8%</span></h3>
+          <span class="tks"><span class="tk down" data-ticker="SU.PA" data-pct="-2.3"><b>Best</b> SU.PA −2.3%</span> <span class="tk down" data-ticker="BE" data-pct="-18.4"><b>Worst</b> BE −18.4%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="BE" data-pct="-18.4"><b>BE</b> −18.4%</span><p>No company news found. It gave back the SpaceX-permit rally; no order has been announced. See The trend, D05.</p></li>
+          <li><span class="tk down" data-ticker="GEV" data-pct="-12.8"><b>GEV</b> −12.8%</span><p>JPMorgan downgraded to Neutral on Dec 7, a week after Redburn.</p></li>
+          <li><span class="tk down" data-ticker="ETN" data-pct="-6.5"><b>ETN</b> −6.5%</span><p>Wolfe Research downgraded to Peer Perform on Dec 8.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8c">
+        <div class="layer-head">
+          <h3 class="down" data-layer="8c" data-pct="-2.7">Analog and power chips<span class="p">−2.7%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="SITM" data-pct="4.4"><b>Best</b> SITM +4.4%</span> <span class="tk down" data-ticker="NXPI" data-pct="-6.2"><b>Worst</b> NXPI −6.2%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="SITM" data-pct="4.4"><b>SITM</b> +4.4%</span><p>No company news found for the move.</p></li>
+          <li><span class="tk down" data-ticker="MCHP" data-pct="-4.8"><b>MCHP</b> −4.8%</span><p>Leaves the Nasdaq-100 on Dec 21 in the annual reconstitution, Nasdaq said on Dec 11.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8d">
+        <div class="layer-head">
+          <h3 class="down" data-layer="8d" data-pct="-10.1">Data center real estate<span class="p">−10.1%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="9698.HK" data-pct="1.1"><b>Best</b> 9698.HK +1.1%</span> <span class="tk down" data-ticker="APLD" data-pct="-26.4"><b>Worst</b> APLD −26.4%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="APLD" data-pct="-26.4"><b>APLD</b> −26.4%</span><p>No company news found. The converted miners fell hardest on Nscale's pause and Nvidia's filing; see This week, item 1. <a href="https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/">TechCrunch: Nscale's Anthropic data center on hold</a></p></li>
+          <li><span class="tk down" data-ticker="IREN" data-pct="-16.7"><b>IREN</b> −16.7%</span><p>No company news found; fell with the neocloud group, including a sharp drop on Dec 11. <a href="https://www.cnbc.com/2026/12/11/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 11</a></p></li>
+          <li><span class="tk down" data-ticker="WULF" data-pct="-16.2"><b>WULF</b> −16.2%</span><p>No company news found; fell with the group.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-9">
+        <div class="layer-head">
+          <h3 class="down" data-layer="9" data-pct="-4.5">Cloud and neoclouds<span class="p">−4.5%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="META" data-pct="9.9"><b>Best</b> META +9.9%</span> <span class="tk down" data-ticker="NBIS" data-pct="-17.1"><b>Worst</b> NBIS −17.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="CRWV" data-pct="-15.0"><b>CRWV</b> −15.0%</span><p>Sold $3bn of Class A stock and pre-funded warrants, plus detachable warrants, to Jane Street on Dec 7. Leaves the Nasdaq-100 on Dec 21. <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000490/exhibit991-pricingpressrel.htm">CoreWeave: pricing of $3bn offering (SEC)</a> · <a href="https://www.ifre.com/equities/2523488/coreweave-sells-volatility-to-jane-street-in-us3bn-equity-plus-warrant-financing">IFR: CoreWeave sells volatility to Jane Street</a></p></li>
+          <li><span class="tk down" data-ticker="NBIS" data-pct="-17.1"><b>NBIS</b> −17.1%</span><p>No company news found; fell with CoreWeave on Dec 10 and Dec 11. <a href="https://www.cnbc.com/2026/12/11/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 11</a></p></li>
+          <li><span class="tk up" data-ticker="META" data-pct="9.9"><b>META</b> +9.9%</span><p>No company news found that explains the size of the move. Its Muse agent launched in the EU on Dec 7.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-10-11">
+        <div class="layer-head">
+          <h3 class="down" data-layer="10-11" data-pct="-0.3">Models, software and adoption<span class="p">−0.3%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="0100.HK" data-pct="46.5"><b>Best</b> 0100.HK +46.5%</span> <span class="tk down" data-ticker="TSLA" data-pct="-15.0"><b>Worst</b> TSLA −15.0%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="0100.HK" data-pct="46.5"><b>0100.HK</b> +46.5%</span><p>MiniMax M4, built to run on Huawei and Alibaba chips, launched Dec 4 at $0.80 per million input tokens. Goldman's Dec 7 China internet note moved AI models up its ranking and named MiniMax and Zhipu as Buy ideas. <a href="https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/06/minimax-shares-soar-after-debut-of-ai-model-built-for-huawei-alibaba-other-chinese-chips">The Star: MiniMax soars after model built for Chinese chips</a></p></li>
+          <li><span class="tk up" data-ticker="2513.HK" data-pct="15.1"><b>2513.HK</b> +15.1%</span><p>No company news found. Goldman's Dec 7 note names it a Buy idea alongside MiniMax; its GLM 5.3 Flash stays among the most-used models on OpenRouter. <a href="https://openrouter.ai/rankings">OpenRouter: model rankings by tokens</a></p></li>
+          <li><span class="tk up" data-ticker="APP" data-pct="15.8"><b>APP</b> +15.8%</span><p>JPMorgan upgraded to Overweight on Dec 11. No company news found.</p></li>
+          <li><span class="tk down" data-ticker="TSLA" data-pct="-15.0"><b>TSLA</b> −15.0%</span><p>Tesla and SpaceX ended merger talks on Dec 7 after failing to agree on valuation; BNP Paribas downgraded to Underperform on Dec 8. <a href="https://www.cnbc.com/2026/12/07/spacex-and-tesla-terminate-merger-talks.html">CNBC: SpaceX and Tesla end merger talks</a></p></li>
+          <li><span class="tk down" data-ticker="MSFT" data-pct="-2.2"><b>MSFT</b> −2.2%</span><p>OpenAI released GPT-6.3 on Dec 11 at unchanged API prices, a week after reports of its revenue stall. <a href="https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/">Fortune: OpenAI launches GPT-6.3</a></p></li>
+          <li><span class="tk down" data-ticker="AMZN" data-pct="-0.8"><b>AMZN</b> −0.8%</span><p>Anthropic raised its own rating of the risk from automated AI research and delayed the first training run of its next model to January. Anthropic joins the Nasdaq-100 on Dec 21. <a href="https://www.chinadailyhk.com/article/644145">Reuters (via China Daily): Anthropic raises its risk rating, delays training</a> · <a href="https://www.cnbc.com/2026/12/03/anthropic-will-join-the-nasdaq-100-on-dec-21.html">CNBC: Anthropic to join the Nasdaq-100 on Dec 21</a></p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h"><svg class="si" aria-hidden="true"><use href="#i-calendar"/></svg>Coming up</h2>
+    <div class="row"><span class="when">Dec 14</span><span><b>ORCL</b> earnings after the close (consensus EPS $1.89, revenue $21.32bn). Listen for: remaining performance obligations, capex against operating cash flow, and the OpenAI share of backlog. <a href="https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/default.aspx">Oracle: second-quarter fiscal 2027 results date</a></span></div>
+    <div class="row"><span class="when">Dec 17</span><span><b>MU</b> earnings (consensus EPS $38.29, revenue $61.83bn). <b>ACN</b> reports the same day (consensus EPS $3.94, revenue $19.35bn). Listen for: Micron's 2027 contract coverage and 2028 capacity; Accenture's AI bookings. Texas regulators discuss ERCOT's audit. <a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/default.aspx">Micron: fiscal first-quarter results date</a> · <a href="https://newsroom.accenture.com/news/2026/accenture-to-announce-first-quarter-fiscal-2027-results">Accenture: first-quarter fiscal 2027 results date</a> · <a href="https://fortune.com/2026/12/11/texas-greg-abbott-data-center-audit-ercot-no-customers-hinojosa/">Fortune: Texas audit finds data centers with no customers</a></span></div>
+    <div class="row"><span class="when">Dec 18</span><span>Last session before the Nasdaq-100 changes take effect; quarterly options and futures expiry.</span></div>
+    <div class="row"><span class="when">Dec 21</span><span>Nasdaq-100 reconstitution effective: Anthropic joins; CoreWeave and Microchip leave. Korea's Dec 1–20 exports. <a href="https://www.cnbc.com/2026/12/03/anthropic-will-join-the-nasdaq-100-on-dec-21.html">CNBC: Anthropic to join the Nasdaq-100 on Dec 21</a></span></div>
+    <div class="row"><span class="when">Jan 3</span><span>This Congress ends; the chip-export bills folded into the defence bill lapse if not passed. <a href="https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html">CNBC: Congress tries to squeeze chip export controls through</a></span></div>
+    <div class="row"><span class="when">Jan 19</span><span>Texas Governor-elect Hinojosa takes office; she has pledged to pause new data-center approvals. <a href="https://fortune.com/2026/12/11/texas-greg-abbott-data-center-audit-ercot-no-customers-hinojosa/">Fortune: Texas audit finds data centers with no customers</a></span></div>
+  </section>
+
+  <section class="sources" aria-labelledby="src-h">
+    <h2 id="src-h"><svg class="si" aria-hidden="true"><use href="#i-news"/></svg>All sources this week</h2>
+    <div>
+      <h3>Filings, releases and data</h3>
+      <ul>
+        <li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">Federal Reserve: FOMC statement, Dec 9</a> <span class="why"> — the rate decision.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia: 10-Q for the quarter ended Oct 25 (SEC)</a> <span class="why"> — Nvidia's 10-Q: investigations, commitments, guarantees.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0001730168/000173016826000089/avgo-11012026x8kxex99.htm">Broadcom: fourth-quarter fiscal 2026 results (SEC)</a> <span class="why"> — Broadcom's quarter and guide.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0000796343/000079634326000177/adbeex991q426.htm">Adobe: fourth-quarter fiscal 2026 results (SEC)</a> <span class="why"> — Adobe's quarter and fiscal 2027 targets.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0000883241/000119312526491035/d165275dex991.htm">Synopsys: fourth-quarter fiscal 2026 results (SEC)</a> <span class="why"> — Synopsys's quarter and guide.</span></li>
+        <li><a href="https://s25.q4cdn.com/550667411/files/doc_news/Ciena-Reports-Fiscal-Fourth-Quarter-2026-and-Year-End-Financial-Results-2026.pdf">Ciena: fiscal fourth-quarter 2026 results</a> <span class="why"> — Ciena's quarter and guide.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000490/exhibit991-pricingpressrel.htm">CoreWeave: pricing of $3bn offering (SEC)</a> <span class="why"> — CoreWeave's equity raise.</span></li>
+        <li><a href="https://pr.tsmc.com/english/news/3361">TSMC: November 2026 revenue</a> <span class="why"> — TSMC's November sales.</span></li>
+        <li><a href="https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/">TrendForce: NAND wafer spot prices tumble 20.46%, Dec 9</a> <span class="why"> — weekly memory spot prices.</span></li>
+        <li><a href="https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/default.aspx">Oracle: second-quarter fiscal 2027 results date</a> <span class="why"> — Oracle's report date.</span></li>
+        <li><a href="https://openrouter.ai/rankings">OpenRouter: model rankings by tokens</a> <span class="why"> — which models are actually being used.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Reporting</h3>
+      <ul>
+        <li><a href="https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/">TechCrunch: Nscale's Anthropic data center on hold</a> <span class="why"> — Nscale's pause and Nvidia's filing language.</span></li>
+        <li><a href="https://thenextweb.com/news/nscale-monarch-campus-pause-anthropic-anyscale-deal-ends">The Next Web: Nscale pauses Monarch, Anyscale deal ends</a> <span class="why"> — the Bloomberg details on Nscale and Anthropic.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/10/nvidia-10-q-jensen-huang-investigations.html">CNBC: Nvidia's 10-Q details the investigations</a> <span class="why"> — what the 10-Q says about the probes.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/11/nvidia-10-q-jensen-huang-reinstatement-trump-sec.html">CNBC: Waters asks the SEC about Huang's reinstatement</a> <span class="why"> — Huang's reinstatement and the Waters letter.</span></li>
+        <li><a href="https://techcrunch.com/2026/12/10/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion/">TechCrunch: Huang's plan to stop chip diversion</a> <span class="why"> — Huang's plan to own the systems.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html">CNBC: Broadcom raises its AI revenue outlook</a> <span class="why"> — Broadcom's new AI outlook.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/07/micron-downgraded-by-bernstein-on-expected-dram-chip-pricing-peak-.html">CNBC: Bernstein downgrades Micron on a DRAM price peak</a> <span class="why"> — Bernstein's memory call.</span></li>
+        <li><a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a> <span class="why"> — Korea's early-December exports.</span></li>
+        <li><a href="https://fortune.com/2026/12/11/texas-greg-abbott-data-center-audit-ercot-no-customers-hinojosa/">Fortune: Texas audit finds data centers with no customers</a> <span class="why"> — the Texas grid audit.</span></li>
+        <li><a href="https://www.ifre.com/equities/2523488/coreweave-sells-volatility-to-jane-street-in-us3bn-equity-plus-warrant-financing">IFR: CoreWeave sells volatility to Jane Street</a> <span class="why"> — how CoreWeave raised money.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/09/fed-rate-decision-december-2026-live-updates.html">CNBC: Fed decision live updates, Dec 9</a> <span class="why"> — the Fed's projections and press conference.</span></li>
+        <li><a href="https://focustaiwan.tw/business/202612110012">Focus Taiwan: Taiex posts sixth-largest point loss, Dec 11</a> <span class="why"> — Taiwan's Dec 11 sell-off.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html">CNBC: Congress tries to squeeze chip export controls through</a> <span class="why"> — the chip-export bills in Congress.</span></li>
+        <li><a href="https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/">Fortune: OpenAI launches GPT-6.3</a> <span class="why"> — OpenAI's new model.</span></li>
+        <li><a href="https://www.chinadailyhk.com/article/644145">Reuters (via China Daily): Anthropic raises its risk rating, delays training</a> <span class="why"> — Anthropic's risk update and training delay.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Analysis and views</h3>
+      <ul>
+        <li><a href="https://www.nextplatform.com/compute/2026/12/11/the-ai-xpu-business-is-still-accelerating-at-broadcom/5315969">The Next Platform: the AI XPU business is still accelerating at Broadcom</a> <span class="why"> — Broadcom's custom-chip mix.</span></li>
+        <li><a href="https://www.theregister.com/systems/2026/12/10/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-chips-are-more-efficient/5315779">The Register: Broadcom on custom chips against GPUs</a> <span class="why"> — Broadcom's case for custom chips over GPUs.</span></li>
+        <li><a href="https://www.morningstar.com.au/markets/nvidia-turmoil-tests-ais-circular-funding-loop">Morningstar: Nvidia turmoil tests AI's circular funding loop</a> <span class="why"> — the case that the funding loop holds.</span></li>
+        <li><a href="https://www.sdxcentral.com/news/ai-demand-drives-ciena-revenue-growth-but-109b-backlog-sees-supply-chain-pressures-mount/">SDxCentral: Ciena's $10.9bn backlog and supply pressure</a> <span class="why"> — Ciena's backlog and supply.</span></li>
+        <li><a href="https://trendforce.com/news/2026/12/11/news-nvidia-eyes-shift-to-ai-hardware-rentals-for-regional-clouds-whats-at-stake-for-neoclouds-and-team-green">TrendForce: Nvidia eyes hardware rentals for regional clouds</a> <span class="why"> — what owning the systems means for neoclouds.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Prices are weekly moves to Friday's close, as of 2026-12-13 14:01 ET. Layer moves are equal-weight averages of the names in each layer.</p>
+    <p>Compiled by AI agents working from a human investor's framework. Please read as a starting point for your own research, not as investment advice. Reads are the agents' judgement; facts link to their source.</p>
+  </footer>
+
+</div>
+</body>
+</html>
