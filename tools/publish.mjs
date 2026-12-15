@@ -7,8 +7,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const SRC = "/Users/hai/projects/ai-inv-weekly";
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = process.env.NEWSLETTER_SRC ?? path.resolve(SITE, "../ai-inv-weekly"); // sibling checkout, on the Mac and on the EC2 box
 const PAGES = ["index.html", "index.zh.html"];
 
 const cfg = JSON.parse(fs.readFileSync(path.join(SRC, "newsletter.config.json"), "utf8"));
