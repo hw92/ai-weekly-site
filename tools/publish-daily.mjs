@@ -1,4 +1,4 @@
-// Publishes Night Wraps from the newsletter project to daily/ in this site (served at daily.aifund.cc,
+// Publishes Night Wraps (daily/<date>/) and Morning Briefs (daily/morning/<date>/) from the newsletter project to daily/ in this site (served at daily.aifund.cc,
 // a second Vercel project on this repo with Root Directory "daily").
 // Usage: node tools/publish-daily.mjs      (then commit and push)
 // Copies index.html and index.zh.html of every ready wrap to daily/<date>/ and rebuilds daily/index.html.
@@ -14,36 +14,39 @@ const PAGES = ["index.html", "index.zh.html"];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: SRC, encoding: "utf8" }).trim();
 
-function ready(date) {
-  const dir = path.join(SRC, "daily", date);
+function ready(kind, date) {
+  const dir = path.join(SRC, kind, date);
   for (const f of [...PAGES, "items.json"]) if (!fs.existsSync(path.join(dir, f))) return `missing ${f}`;
   let out;
-  try { out = run("node", ["scripts/check-daily.mjs", `daily/${date}`]); } catch (e) { return `checker failed: ${(e.stdout || e.message).trim().split("\n").pop()}`; }
+  try { out = run("node", ["scripts/check-daily.mjs", `${kind}/${date}`]); } catch (e) { return `checker failed: ${(e.stdout || e.message).trim().split("\n").pop()}`; }
   if (!/^OK\b/m.test(out)) return `checker did not print OK`;
-  if (run("git", ["status", "--short", `daily/${date}`])) return "uncommitted changes";
+  if (run("git", ["status", "--short", `${kind}/${date}`])) return "uncommitted changes";
   return null;
 }
 
 const fmt = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
 const wraps = [];
-const srcDir = path.join(SRC, "daily");
-for (const date of (fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()) {
-  const why = ready(date);
-  if (why) { console.log(`skip   ${date}: ${why}`); continue; }
-  fs.mkdirSync(path.join(OUT, date), { recursive: true });
-  for (const f of PAGES) fs.copyFileSync(path.join(srcDir, date, f), path.join(OUT, date, f));
-  const meta = JSON.parse(fs.readFileSync(path.join(srcDir, date, "items.json"), "utf8"));
-  wraps.push({ date, top: meta.items.filter((i) => i.section === "top") });
-  console.log(`wrap   daily/${date}/`);
+for (const kind of ["daily", "morning"]) {
+  const srcDir = path.join(SRC, kind);
+  for (const date of (fs.existsSync(srcDir) ? fs.readdirSync(srcDir) : []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()) {
+    const why = ready(kind, date);
+    if (why) { console.log(`skip   ${kind}/${date}: ${why}`); continue; }
+    const rel = kind === "daily" ? date : `morning/${date}`;
+    fs.mkdirSync(path.join(OUT, rel), { recursive: true });
+    for (const f of PAGES) fs.copyFileSync(path.join(srcDir, date, f), path.join(OUT, rel, f));
+    const meta = JSON.parse(fs.readFileSync(path.join(srcDir, date, "items.json"), "utf8"));
+    wraps.push({ date, kind, rel, top: meta.items.filter((i) => i.section === "top") });
+    console.log(`${kind.padEnd(7)} daily/${rel}/`);
+  }
 }
 if (!wraps.length) { console.error("No ready wrap; daily front page left as is."); process.exit(1); }
-wraps.reverse();
+wraps.sort((x, y) => y.date.localeCompare(x.date) || (x.kind === "daily" ? -1 : 1)); // newest first; on one date the wrap came after the brief
 
 const card = (w, n) => `
     <article class="issue">
-      <div class="meta"><span>${fmt(w.date)}</span>${n === 0 ? `<span class="latest">Latest</span>` : ""}</div>
+      <div class="meta"><span>${w.kind === "daily" ? "Night Wrap" : "Morning Brief"} · ${fmt(w.date)}</span>${n === 0 ? `<span class="latest">Latest</span>` : ""}</div>
       <ol>${w.top.map((t) => `<li>${esc(t.headline)}</li>`).join("")}</ol>
-      <p class="links"><a href="${w.date}/">Read the wrap</a><a href="${w.date}/index.zh.html" lang="zh-Hans">中文版</a></p>
+      <p class="links"><a href="${w.rel}/">Read</a><a href="${w.rel}/index.zh.html" lang="zh-Hans">中文版</a></p>
     </article>`;
 
 fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
@@ -51,8 +54,8 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Sector Night Wrap</title>
-<meta name="description" content="Each US trading night: what moved in AI stocks today, why, which debates it touched, and what comes tomorrow.">
+<title>AI Sector Daily</title>
+<meta name="description" content="AI stocks each trading day: a Morning Brief before the open and a Night Wrap after the close.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
   :root { --bg: #f5f6f8; --surface: #fff; --ink: #111827; --muted: #586174; --faint: #dfe3ea; --accent: #2447b3; --accent-soft: #e8edfb;
@@ -77,12 +80,12 @@ fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html>
 <body>
 <div class="page">
   <header>
-    <h1>AI Sector Night Wrap</h1>
-    <p class="deck">Each US trading night: what moved in AI stocks today, why, which debates it touched, and what comes tomorrow. Three minutes. The week's view is in <a href="https://weekly.aifund.cc/">AI Sector Weekly</a>.</p>
+    <h1>AI Sector Daily</h1>
+    <p class="deck">Each US trading day, twice: the Morning Brief at 7:30am ET (overnight, premarket, today's calendar) and the Night Wrap at 7pm ET (what moved, why, which debates it touched, what comes tomorrow). Three minutes each. The week's view is in <a href="https://weekly.aifund.cc/">AI Sector Weekly</a>.</p>
   </header>
   <main>${wraps.map(card).join("")}
   </main>
-  <footer>${wraps.length} wrap${wraps.length === 1 ? "" : "s"} · a new one each US trading night around 7:30pm ET</footer>
+  <footer>${wraps.length} page${wraps.length === 1 ? "" : "s"} · Morning Brief around 7:45am ET, Night Wrap around 7:30pm ET</footer>
 </div>
 </body>
 </html>
