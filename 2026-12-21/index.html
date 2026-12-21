@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sector Weekly W51</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --ink: #111827; --muted: #586174; --faint: #dfe3ea;
+    --accent: #2447b3; --accent-soft: #e8edfb; --read: #0f5f4a; --pill-bg: #eef1f6;
+    --up: #0b7a4b; --up-bg: #e3f4ea; --down: #b42318; --down-bg: #fbe9e7; --flat: #586174; --flat-bg: #eef1f6;
+    --tile-ring: rgba(17, 24, 39, 0.08);
+    --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0e1117; --surface: #161b24; --ink: #e6e9ef; --muted: #9aa3b4; --faint: #2a3140;
+      --accent: #93a9ff; --accent-soft: #1d2640; --read: #6fd3b3; --pill-bg: #1e2532;
+      --up: #5fd39a; --up-bg: #12301f; --down: #ff8a7a; --down-bg: #3a1a16; --flat: #9aa3b4; --flat-bg: #1e2532;
+      --tile-ring: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; padding: 32px 16px 56px; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  p { margin: 0; }
+  .mono, .meta, .date, .src, .who { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); }
+
+  /* Masthead */
+  header { display: grid; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 38px); line-height: 1.05; margin: 0; text-wrap: balance; }
+  .deck { color: var(--muted); max-width: 62ch; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 14px; }
+  .si { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 6px; }
+
+  /* Ticker chips: every number here is copied from market.json */
+  .tks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk { display: inline-flex; align-items: baseline; gap: 6px; padding: 1px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+        font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--flat-bg); color: var(--flat); }
+  .tk.up { background: var(--up-bg); color: var(--up); }
+  .tk.down { background: var(--down-bg); color: var(--down); }
+  .tk b { font-weight: 600; color: var(--ink); }
+
+  /* Market bar and chain strip */
+  .market { display: grid; gap: 10px; }
+  .market .label { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .lyr { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; text-decoration: none; background: var(--flat-bg); color: var(--flat); border: 1px solid transparent; }
+  .lyr:hover { border-color: currentColor; }
+  .lyr.up { background: var(--up-bg); color: var(--up); }
+  .lyr.down { background: var(--down-bg); color: var(--down); }
+  .lyr .n { font-size: 12px; line-height: 1.25; color: var(--ink); }
+  .lyr .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Source tile, kicker, pill */
+  .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px var(--tile-ring);
+          background: #1f2937; color: #fff; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+  .logo.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+  .logo svg { width: 16px; height: 16px; }
+  .t-filing { background: #003e6b; } .t-data { background: #0f766e; } .t-scoop { background: #7c3aed; } .t-analysis { background: #b45309; }
+  .t-social { background: #be185d; } .t-company { background: #24292f; } .t-policy { background: #b42318; } .t-cal { background: var(--accent); color: var(--surface); }
+  .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .who b { color: var(--ink); font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--pill-bg); color: var(--muted);
+          font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* This week */
+  .top { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px 22px 8px; }
+  .top ol { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+  .top li { counter-increment: rank; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; padding-block: 16px; border-top: 1px solid var(--faint); }
+  .top li:first-child { border-top: 0; padding-top: 0; }
+  .top li::before { content: counter(rank); font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--accent); }
+  .top h3 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  .top .body { display: grid; gap: 8px; }
+  .top .body p { max-width: 66ch; }
+  .read { color: var(--read); font-weight: 500; }
+  .read b, .look b { font-weight: 600; }
+  .look { font-size: 15px; }
+  .src { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+  /* The trend */
+  .trend { display: grid; gap: 18px; }
+  .trend h2 { margin: 0; }
+  .thread { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px; display: grid; gap: 12px; }
+  .thread .q { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .thread p { max-width: 66ch; }
+  .lean { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .lean b { color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .against { border-left: 3px solid var(--down); padding: 2px 0 2px 12px; }
+  .against b { color: var(--down); font-weight: 600; }
+  .sub { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 -4px; }
+  .qs { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 66ch; }
+  .reading { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .reading li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 14px; padding-top: 12px; border-top: 1px solid var(--faint); }
+  .reading .step { grid-row: span 2; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 3px; }
+  .reading a { font-weight: 500; }
+  .reading .why { font-size: 14.5px; color: var(--muted); }
+
+  .score { border: 1px solid var(--faint); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+  .verdict { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .verdict.held { color: var(--up); } .verdict.wrong { color: var(--down); } .verdict.open { color: var(--muted); }
+
+  /* Also this week */
+  .layers { display: grid; gap: 26px; }
+  .layer { display: grid; gap: 10px; scroll-margin-top: 16px; }
+  .layer + .layer { padding-top: 24px; border-top: 1px solid var(--faint); }
+  .layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .layer h3 { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0; }
+  .layer h3 .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .layer h3.up .p { color: var(--up); } .layer h3.down .p { color: var(--down); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .items li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+  .items .tk { justify-self: start; margin-top: 2px; }
+  .items p { max-width: 62ch; }
+  .quiet { color: var(--muted); font-style: italic; }
+
+  /* Coming up */
+  .ahead { background: var(--accent-soft); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+  .ahead h2 { margin: 0; }
+  .ahead .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
+  .ahead .when { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding-top: 3px; }
+
+  /* Sources */
+  .sources { display: grid; gap: 14px; border-top: 1px solid var(--faint); padding-top: 20px; }
+  .sources h2 { margin: 0; }
+  .sources h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+  .sources ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14.5px; }
+  .sources .why { color: var(--muted); }
+
+  footer { font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
+
+  @media (max-width: 520px) {
+    .top { padding: 18px 16px 4px; }
+    .top li { grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; }
+    .top h3 { font-size: 19px; }
+    .thread { padding: 18px 16px; }
+    .thread .q { font-size: 21px; }
+    .reading li, .items li { grid-template-columns: 1fr; }
+    .reading .step { grid-row: auto; }
+  }
+</style>
+<style>
+  .lang { margin-left: auto; text-transform: none; letter-spacing: 0; display: inline-flex; border: 1px solid var(--line, #d0d5dd); border-radius: 999px; overflow: hidden; }
+  .lang a, .lang b { padding: 2px 12px; text-decoration: none; font-weight: 500; }
+  .lang b { background: var(--ink, #111); color: var(--bg, #fff); }
+</style>
+<style>
+  .score { display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: start; border-top: 1px solid var(--faint); padding-top: 10px; }
+  .score .row p { margin: 0; max-width: 66ch; }
+  .score .v { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .score .v.held { color: var(--up); } .score .v.wrong { color: var(--down); } .score .v.open, .score .v.mixed { color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g></symbol>
+</defs></svg>
+
+<div class="page">
+
+  <header>
+    <div class="meta">
+      <span>AI Sector Weekly · No. 3</span>
+      <span>Week 51 · Dec 14 – 20, 2026</span>
+      <span class="lang" role="navigation" aria-label="Language"><b>EN</b><a href="index.zh.html" lang="zh-Hans">中文</a></span>
+    </div>
+    <h1>Oracle says it is funded and neoclouds lead · chips' best two days since 2002 · Micron's record guide meets the 2028 question</h1>
+    <p class="deck">The headlines take 20 seconds, the top five about 5 minutes, the whole page about 18 minutes. Prices are weekly moves to Friday's close.</p>
+
+    <div class="market" aria-label="The chain this week · equal-weight move per layer · tap a layer for its news">
+      <div class="tks">
+        <span class="tk up" data-ticker="SPY" data-pct="3.1"><b>S&amp;P 500</b> +3.1%</span> <span class="tk up" data-ticker="QQQ" data-pct="5.8"><b>Nasdaq 100</b> +5.8%</span> <span class="tk up" data-ticker="SMH" data-pct="10.2"><b>Semis (SMH)</b> +10.2%</span> <span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="MSFT" data-pct="2.8"><b>MSFT</b> +2.8%</span> <span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span>
+      </div>
+      <span class="label">The chain this week · equal-weight move per layer · tap a layer for its news</span>
+      <div class="chain">
+        <a class="lyr up" href="#layer-1-2" data-layer="1-2" data-pct="14.3"><span class="n">EDA and IP</span><span class="p">+14.3%</span></a>
+        <a class="lyr up" href="#layer-3" data-layer="3" data-pct="11.6"><span class="n">Chip designers</span><span class="p">+11.6%</span></a>
+        <a class="lyr up" href="#layer-4" data-layer="4" data-pct="10.3"><span class="n">Equipment</span><span class="p">+10.3%</span></a>
+        <a class="lyr up" href="#layer-5" data-layer="5" data-pct="4.7"><span class="n">Foundry and packaging</span><span class="p">+4.7%</span></a>
+        <a class="lyr up" href="#layer-6" data-layer="6" data-pct="14.5"><span class="n">Memory and storage</span><span class="p">+14.5%</span></a>
+        <a class="lyr up" href="#layer-7" data-layer="7" data-pct="13.4"><span class="n">Networking and optics</span><span class="p">+13.4%</span></a>
+        <a class="lyr up" href="#layer-8a" data-layer="8a" data-pct="13.8"><span class="n">Servers and ODMs</span><span class="p">+13.8%</span></a>
+        <a class="lyr up" href="#layer-8b" data-layer="8b" data-pct="12.8"><span class="n">Power, cooling and grid</span><span class="p">+12.8%</span></a>
+        <a class="lyr up" href="#layer-8c" data-layer="8c" data-pct="10.9"><span class="n">Analog and power chips</span><span class="p">+10.9%</span></a>
+        <a class="lyr up" href="#layer-8d" data-layer="8d" data-pct="13.4"><span class="n">Data center real estate</span><span class="p">+13.4%</span></a>
+        <a class="lyr up" href="#layer-9" data-layer="9" data-pct="14.7"><span class="n">Cloud and neoclouds</span><span class="p">+14.7%</span></a>
+        <a class="lyr up" href="#layer-10-11" data-layer="10-11" data-pct="6.4"><span class="n">Models, software and adoption</span><span class="p">+6.4%</span></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="top" aria-labelledby="top-h">
+    <h2 id="top-h">This week</h2>
+    <ol>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">ORCL</span>
+              <span class="who"><b>Oracle, CoreWeave, TeraWulf</b> · Dec 14–16</span>
+              <a class="pill" href="#layer-9" style="text-decoration:none">Cloud and neoclouds</a>
+            </div>
+            <h3>Oracle says it is funded to 2030; neoclouds lead the whole chain</h3>
+          </div>
+          <p>Oracle raised $20bn in stock and notes and says it is fully funded through fiscal 2030, with about $110bn of outlays carried by customer prepayments, customer-owned hardware and vendor financing. Free cash flow was −$24.4bn in the quarter; backlog fell to $638bn after it removed contracts under a US rule on remote access to chips. CoreWeave closed a $4.3bn investment-grade loan; TeraWulf priced $5.25bn of notes at 10.25% for an Anthropic campus.</p>
+          <div class="tks"><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span> <span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span> <span class="tk up" data-ticker="NBIS" data-pct="26.0"><b>NBIS</b> +26.0%</span> <span class="tk up" data-ticker="WULF" data-pct="21.6"><b>WULF</b> +21.6%</span> <span class="tk up" data-ticker="CIFR" data-pct="18.4"><b>CIFR</b> +18.4%</span></div>
+          <p class="read"><b>Read:</b> The market bought "funded" over the cash burn: cloud and neoclouds were the best layer, and CoreWeave rallied into its index exit. But look at who funds it: customers, vendors and, at TeraWulf, the tenant paying part of the coupon. Credit is open, at junk prices, with the risk pushed down the chain.</p>
+          <p class="look"><b>Look at:</b> <b>WULF</b> Anthropic pays 1.6875 points of the 10.25% coupon; the notes close Dec 28 · <b>DELL</b> customer-owned hardware and vendor financing put the server makers inside Oracle's funding plan · <b>NBIS</b> Baird cut it to Neutral on Dec 16; it rose anyway.</p>
+          <div class="src"><a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a> · <a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a> · <a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a> · <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-data" aria-hidden="true">SOX</span>
+              <span class="who"><b>Reuters, PBS, Hazeltree</b> · Dec 15–17</span>
+              <a class="pill" href="#layer-3" style="text-decoration:none">Chip designers</a>
+            </div>
+            <h3>Chips' best two days since 2002 as shorts cover on a Beijing readout</h3>
+          </div>
+          <p>Beijing said Trump told Xi on Dec 15 that the US "is willing to export more chips to China"; a US official said policy had not changed. The chip index then had its biggest two-day gain since November 2002, Reuters reported, before quarterly expiry. Funds were crowded short: Nvidia's long-to-short fund ratio fell to 1.94 in November from 4.76 in January (Hazeltree).</p>
+          <div class="tks"><span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span> <span class="tk up" data-ticker="ALAB" data-pct="28.6"><b>ALAB</b> +28.6%</span> <span class="tk up" data-ticker="ARM" data-pct="24.4"><b>ARM</b> +24.4%</span> <span class="tk up" data-ticker="MRVL" data-pct="17.7"><b>MRVL</b> +17.7%</span> <span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span></div>
+          <p class="read"><b>Read:</b> No fundamental news reached most chip designers this week, and the highest-beta names led: this is positioning, not a new view. Nvidia lagged its own layer again, so its discount stays company-specific. What would make the move stick: January guides, not a dinner readout Washington denies.</p>
+          <p class="look"><b>Look at:</b> <b>ARM</b> the one with news: co-developer of Anthropic's hardware standard for agents in machines (Dec 16) · <b>ALAB</b> no company news; a crowded name that ran on beta · <b>NVDA</b> lagged its layer; the Senate wants its board by Jan 29.</p>
+          <div class="src"><a href="https://www.thestandard.com.hk/finance/article/351714/Stocks-surge-Nasdaq-leaps-more-than-4-as-tech-powers-rally">Reuters (via The Standard): Nasdaq leaps as tech powers rally, Dec 17</a> · <a href="https://pbs.org/newshour/world/chinas-xi-jinping-says-trump-told-him-the-u-s-could-export-more-computing-chips-to-china">PBS NewsHour: Xi says Trump told him the US could export more chips</a> · <a href="https://www.cnbc.com/2026/12/16/us-export-more-chips-china.html">CNBC: US willing to export more chips to China, Beijing says</a> · <a href="https://www.hedgeweek.com/news/hedge-fund-short-participation-in-six-magnificent-seven-stocks-hits-2026-highs">Hedgeweek: hedge-fund short participation in six Magnificent Seven stocks hits 2026 highs</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">MU</span>
+              <span class="who"><b>Micron, Wells Fargo, TrendForce</b> · Dec 16–18</span>
+              <a class="pill" href="#layer-6" style="text-decoration:none">Memory and storage</a>
+            </div>
+            <h3>Micron guides to a record and falls; disk drives and Everpure outrun it</h3>
+          </div>
+          <p>Fiscal first-quarter revenue was $63.61bn, against $13.64bn a year earlier. Micron guides the second quarter to $68.0bn at about 87% gross margin, the same as the quarter just reported, and the shares fell after the report. Wells Fargo cut the stock to Equal Weight on Dec 17. Apple committed about $8.5bn to US-made Micron LPDDR5X from 2028.</p>
+          <div class="tks"><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>000660.KS</b> +5.2%</span> <span class="tk up" data-ticker="STX" data-pct="20.4"><b>STX</b> +20.4%</span> <span class="tk up" data-ticker="WDC" data-pct="20.1"><b>WDC</b> +20.1%</span> <span class="tk up" data-ticker="P" data-pct="27.0"><b>P</b> +27.0%</span></div>
+          <p class="read"><b>Read:</b> Nobody disputes 2027. A flat margin guide says price gains have stopped, so the stock now trades the 2028 question, which no print can answer. The money went to disk drives and Everpure instead, on no news: buyers want storage volume without the DRAM price peak.</p>
+          <p class="look"><b>Look at:</b> <b>STX</b> no company news; the disk makers led the layer with Everpure · <b>P</b> the layer's biggest gain, and no news found · <b>000660.KS</b> lagged the layer although Korea's Dec 1–20 chip exports rose 237.3%.</p>
+          <div class="src"><a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a> · <a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a> · <a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a> · <a href="https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/">Apple: Micron and Apple expand partnership with American-made memory</a> · <a href="https://www.trendforce.com/news/2026-12-16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/">TrendForce: DDR5 spot falls 5.28%; NAND declines expected to moderate, Dec 16</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-filing" aria-hidden="true">GOV</span>
+              <span class="who"><b>Senate Banking, Commerce, Senate</b> · Dec 17–20</span>
+              <a class="pill" href="#layer-3" style="text-decoration:none">Chip designers</a>
+            </div>
+            <h3>Lutnick discloses 127,000 H200 licences; Senate passes chip-tracking package</h3>
+          </div>
+          <p>Lutnick told Senate Banking on Dec 17 that 127,000 H200s are licensed for China, with a 25% tariff, and that a chip location-verification rule comes "over the next month". The committee wants Nvidia's board by Jan 29. On Dec 20 the Senate passed the Chip Security, MATCH and AI Overwatch acts by unanimous consent; the House votes Dec 21 and needs two-thirds.</p>
+          <div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="ASML" data-pct="9.2"><b>ASML</b> +9.2%</span> <span class="tk up" data-ticker="AMAT" data-pct="5.9"><b>AMAT</b> +5.9%</span> <span class="tk up" data-ticker="LRCX" data-pct="8.3"><b>LRCX</b> +8.3%</span> <span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>688256.SS</b> −6.1%</span></div>
+          <p class="read"><b>Read:</b> The rules tighten at the edges while licensed sales go on: tracking, licence copies to Congress and allied tool controls, not a ban. MATCH is the provision with money attached: it gives allies 150 days to match US tool controls. Chinese chip names sat out the rally entirely.</p>
+          <p class="look"><b>Look at:</b> <b>ASML</b> MATCH would make allied toolmakers follow US China rules · <b>NVDA</b> board testimony requested by Jan 29; H200 licences are the China revenue at stake · <b>688256.SS</b> fell in a week the semis index rallied; no news found.</p>
+          <div class="src"><a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a> · <a href="https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling">Roll Call: senators drill in on Lutnick over Nvidia chip smuggling</a> · <a href="https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/">OPB: five takeaways from Lutnick's Senate testimony</a> · <a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a> · <a href="https://www.pbs.org/newshour/politics/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations">AP (via PBS): Congress rushes to tighten AI export controls</a> · <a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">ACN</span>
+              <span class="who"><b>Accenture, KeyBanc, Jefferies</b> · Dec 16–18</span>
+              <a class="pill" href="#layer-10-11" style="text-decoration:none">Models, software and adoption</a>
+            </div>
+            <h3>Accenture falls on a beat, KeyBanc cuts Salesforce; usage names rebound</h3>
+          </div>
+          <p>Accenture's revenue rose 4% to $19.44bn and bookings 2%; it kept its 3–6% growth outlook but guided the second quarter to $17.85–18.50bn. The stock fell; Jefferies upgraded it on Dec 18. KeyBanc cut Salesforce to Underweight on Dec 16: "2027 will be the year that IT budget competition begins to weigh". Usage-priced Datadog and Snowflake rose.</p>
+          <div class="tks"><span class="tk down" data-ticker="ACN" data-pct="-7.0"><b>ACN</b> −7.0%</span> <span class="tk down" data-ticker="CRM" data-pct="-4.2"><b>CRM</b> −4.2%</span> <span class="tk down" data-ticker="ADBE" data-pct="-1.3"><b>ADBE</b> −1.3%</span> <span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>DDOG</b> +22.8%</span> <span class="tk up" data-ticker="SNOW" data-pct="11.3"><b>SNOW</b> +11.3%</span></div>
+          <p class="read"><b>Read:</b> Last week we said pricing model did not separate software stocks. This week it did: usage names rose with the AI trade and seat names fell. KeyBanc names the mechanism: AI spending comes out of application budgets. One week is not a trend; fourth-quarter seat counts will test it.</p>
+          <p class="look"><b>Look at:</b> <b>NOW</b> the seat-priced platform fell with Salesforce on Dec 16 · <b>DDOG</b> the layer's best week with no company news · <b>ACN</b> Jefferies upgraded; the stock still finished the week as the universe's worst.</p>
+          <div class="src"><a href="https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results">Accenture: first-quarter fiscal 2027 results</a> · <a href="https://www.cnbc.com/2026/12/16/wall-street-stocks-by-analyst-calls-like-nvidia.html">CNBC: the day's analyst calls, Dec 16</a> · <a href="https://www.cnbc.com/2026/12/18/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 18</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="trend" aria-labelledby="trend-h">
+    <h2 id="trend-h"><svg class="si" aria-hidden="true"><use href="#i-trend"/></svg>The trend</h2>
+    <p style="max-width:66ch">Every layer rose, led by Cloud and neoclouds. Last week's losers bounced hardest: the neoclouds and the high-beta chip names. Three debates moved, and last week's reads are scored below; three of five were wrong.</p>
+
+    <article class="thread" id="d07">
+      <span class="pill" style="justify-self:start">D07 · Financing</span>
+      <p class="q">Oracle says it is funded to 2030. Is the financing scare over, or just moved?</p>
+      <p><b>What moved it.</b> The money came. Oracle raised $20bn and says it needs no new capital through fiscal 2030 (<a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a>). CoreWeave's $4.3bn loan is rated investment grade at the facility (<a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a>). TeraWulf priced $5.25bn for a campus leased 20 years to Anthropic (<a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a>). The terms tell the rest: a 10.25% coupon, of which Anthropic carries 1.6875 points (<a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a>); $25bn of vendor financing in Oracle's plan (<a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a>); and Nvidia guaranteeing up to 25% of the chips' residual value in Anthropic's $17bn debt deal, the FT reported (<a href="https://www.ft.com/content/37126882-07b0-4905-be2b-3f07de47f34e">FT: Nvidia nears $17bn chip sale to Anthropic</a>). Prices said "over": cloud and neoclouds were the best layer.</p>
+      <p class="lean">Lean: <b>leaning bear</b> · unchanged · moved toward bull; financing closed, but on terms that push the risk to tenants and vendors</p>
+      <p class="against"><b>The other side.</b> The bull case is now in filings, not forecasts: investment-grade project debt for contracted GPUs, $42bn of new Oracle cloud contracts in a quarter, and a lab willing to pay part of its landlord's coupon to get capacity. The bear case got a new voice: Fed Governor Bowman said data-center projects "have increasingly relied on external financing", and a shortfall in returns could bring "a large correction in equity valuations" (<a href="https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm">Federal Reserve: Bowman, Cross Currents in the U.S. Economy, Dec 16</a>). Baird cut Nebius on Dec 16.</p>
+      <div class="tks"><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span> <span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span> <span class="tk up" data-ticker="NBIS" data-pct="26.0"><b>NBIS</b> +26.0%</span> <span class="tk up" data-ticker="WULF" data-pct="21.6"><b>WULF</b> +21.6%</span> <span class="tk up" data-ticker="IREN" data-pct="17.6"><b>IREN</b> +17.6%</span> <span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Who is the vendor behind Oracle's $25bn of vendor financing? Its 10-Q, due in early January, should name the facility; compare it with Nvidia's disclosed commitments.</li>
+        <li>Does the Anthropic chip deal close with Nvidia's guarantee? If it does, add the guarantee to Nvidia's off-balance-sheet commitments in its next 10-Q.</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a><span class="why">Oracle's quarter, its funding plan and the call. 5 min.</span></li>
+        <li><span class="step">The data</span><a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a><span class="why">The release: cash flow, capex and the $110bn of deferred outlays. 10 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a><span class="why">TeraWulf's 8-K: how a lab shares its landlord's interest cost. 6 min.</span></li>
+        <li><span class="step">The skeptic view</span><a href="https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm">Federal Reserve: Bowman, Cross Currents in the U.S. Economy, Dec 16</a><span class="why">Bowman on AI financing and equity valuations. 12 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d03">
+      <span class="pill" style="justify-self:start">D03 · Memory</span>
+      <p class="q">Micron guided to a record and fell. Is that what a peak looks like?</p>
+      <p><b>What moved it.</b> Micron guided to $68.0bn at a flat 87% margin (<a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a>); the stock fell and Wells Fargo cut its target to $860 from $1,400 (<a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a>). Citi and Ben Bajarin told CNBC 2028 is the open question (<a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a>). TrendForce expects NAND spot declines to moderate (<a href="https://www.trendforce.com/news/2026-12-16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/">TrendForce: DDR5 spot falls 5.28%; NAND declines expected to moderate, Dec 16</a>). Volumes still say tight: Korea's chip exports for Dec 1–20 were $39.27bn, up 237.3% (<a href="https://www.koreaherald.com/article/10975513">Korea Herald (Yonhap): exports for Dec 1–20</a>). Disk drives and Everpure led the layer; Micron and SK hynix lagged.</p>
+      <p class="lean">Lean: <b>leaning bull</b> for 2027 DRAM and HBM · unchanged · the 2027 case was confirmed; the stock is now priced on 2028</p>
+      <p class="against"><b>The other side.</b> Wells Fargo's Joe Quatrochi: memory is "a commodity product that will remain cyclical" (<a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a>). Bernstein made the same call on Dec 7. TrendForce found NAND contract prices turning down in November (<a href="https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/">TrendForce: weakening NAND prices challenge Micron's tight-supply outlook</a>).</p>
+      <div class="tks"><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>000660.KS</b> +5.2%</span> <span class="tk up" data-ticker="005930.KS" data-pct="1.3"><b>005930.KS</b> +1.3%</span> <span class="tk up" data-ticker="SNDK" data-pct="7.9"><b>SNDK</b> +7.9%</span> <span class="tk up" data-ticker="STX" data-pct="20.4"><b>STX</b> +20.4%</span> <span class="tk up" data-ticker="WDC" data-pct="20.1"><b>WDC</b> +20.1%</span> <span class="tk up" data-ticker="P" data-pct="27.0"><b>P</b> +27.0%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Korea's chip exports grew 237.3% in Dec 1–20, against 243.8% for the first ten days. Does the full month on Jan 1 hold that pace, or does growth start to fade?</li>
+        <li>What capex does Micron's 10-Q show for fiscal 2027, and when do its new fabs add bits? That date is the 2028 argument.</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a><span class="why">Micron's quarter and the 2028 debate. 4 min.</span></li>
+        <li><span class="step">The data</span><a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a><span class="why">The release: revenue, margin and the guide. 8 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://www.trendforce.com/news/2026-12-16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/">TrendForce: DDR5 spot falls 5.28%; NAND declines expected to moderate, Dec 16</a><span class="why">This week's spot prices by product. 3 min.</span></li>
+        <li><span class="step">The skeptic view</span><a href="https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/">TrendForce: weakening NAND prices challenge Micron's tight-supply outlook</a><span class="why">Why NAND prices challenge Micron's tight-supply view. 4 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d08">
+      <span class="pill" style="justify-self:start">D08 · China</span>
+      <p class="q">Washington tightens chip rules while Beijing says Trump offered more chips. Which counts?</p>
+      <p><b>What moved it.</b> Beijing said Trump offered more chips; the White House did not confirm (<a href="https://pbs.org/newshour/world/chinas-xi-jinping-says-trump-told-him-the-u-s-could-export-more-computing-chips-to-china">PBS NewsHour: Xi says Trump told him the US could export more chips</a>). Lutnick disclosed 127,000 licensed H200s and promised a location-verification rule (<a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a>; <a href="https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling">Roll Call: senators drill in on Lutnick over Nvidia chip smuggling</a>). The Senate passed the tracking and allied tool-control package by unanimous consent (<a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a>). Oracle removed backlog under the November remote-access rule (<a href="https://www.trendforce.com/news/2026/12/15/news-oracles-backlog-slips-to-638b-despite-42b-in-new-deals-as-u-s-ai-chip-curbs-bite/">TrendForce: Oracle's backlog slips to $638bn as US chip curbs bite</a>). Prices sided with the restrictions: Cambricon, SMIC and Hua Hong were flat to down while the semis index rallied.</p>
+      <p class="lean">Lean: <b>balanced</b> · unchanged · licensed H200 sales continue while tracking and tool rules tighten</p>
+      <p class="against"><b>The other side.</b> The bull case for US vendors: the rules now being written are about tracking and enforcement, not a sales ban, and Commerce is issuing licences. The industry's trade group, whose members include Nvidia, opposed the tracking requirements, and lobbyists are working to soften them (<a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a>).</p>
+      <div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span> <span class="tk up" data-ticker="ASML" data-pct="9.2"><b>ASML</b> +9.2%</span> <span class="tk up" data-ticker="AMAT" data-pct="5.9"><b>AMAT</b> +5.9%</span> <span class="tk up" data-ticker="LRCX" data-pct="8.3"><b>LRCX</b> +8.3%</span> <span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>688256.SS</b> −6.1%</span> <span class="tk up" data-ticker="0981.HK" data-pct="0.1"><b>0981.HK</b> +0.1%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Does the House pass it by two-thirds on Dec 21, and does the text match the Senate's? If it fails, it restarts in the new Congress.</li>
+        <li>What does the MATCH text require of the Netherlands and Japan, and by when? ASML's and Tokyo Electron's China share is the exposure.</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/">OPB: five takeaways from Lutnick's Senate testimony</a><span class="why">Five takeaways from Lutnick's testimony. 4 min.</span></li>
+        <li><span class="step">The data</span><a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a><span class="why">The hearing as it happened, including the licence count. 10 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a><span class="why">What each chip provision would require. 5 min.</span></li>
+        <li><span class="step">The other side</span><a href="https://pbs.org/newshour/world/chinas-xi-jinping-says-trump-told-him-the-u-s-could-export-more-computing-chips-to-china">PBS NewsHour: Xi says Trump told him the US could export more chips</a><span class="why">Beijing's account of the Trump–Xi dinner. 3 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread score" id="scorecard">
+      <span class="pill" style="justify-self:start">Scorecard · W50</span>
+      <p class="q">How last week's reads did</p>
+      <div class="row"><p><b>Financing (W50):</b> "last week's tenant problem became a lender problem"; Oracle is the test.</p><span class="v wrong">Wrong</span><div><div class="tks"><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span> <span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span> <span class="tk up" data-ticker="EQIX" data-pct="6.9"><b>EQIX</b> +6.9%</span></div></div><p>Oracle said it is funded and the neoclouds led the chain. The cash flow is still negative; the price said we were too bearish.</p></div>
+      <div class="row"><p><b>Nvidia (W50):</b> the chain now falls with Nvidia; a counterparty story.</p><span class="v wrong">Wrong</span><div><div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span> <span class="tk up" data-ticker="DELL" data-pct="17.8"><b>DELL</b> +17.8%</span></div></div><p>The chain rose more than Nvidia did. It is a company discount again.</p></div>
+      <div class="row"><p><b>Broadcom (W50):</b> investors pick the incumbent custom-chip supplier, not the category.</p><span class="v mixed">Mixed</span><div><div class="tks"><span class="tk up" data-ticker="AVGO" data-pct="11.5"><b>AVGO</b> +11.5%</span> <span class="tk up" data-ticker="MRVL" data-pct="17.7"><b>MRVL</b> +17.7%</span> <span class="tk up" data-ticker="2454.TW" data-pct="4.2"><b>2454.TW</b> +4.2%</span></div></div><p>MediaTek lagged again, but Marvell beat Broadcom.</p></div>
+      <div class="row"><p><b>Memory (W50):</b> Micron's Dec 17 guide decides whether the 2028 peak becomes consensus.</p><span class="v held">Held</span><div><div class="tks"><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span> <span class="tk up" data-ticker="SNDK" data-pct="7.9"><b>SNDK</b> +7.9%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>000660.KS</b> +5.2%</span></div></div><p>A record guide and the stock fell; memory lagged storage.</p></div>
+      <div class="row"><p><b>Software (W50):</b> rates and risk appetite, not pricing model, set software prices.</p><span class="v wrong">Wrong</span><div><div class="tks"><span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>DDOG</b> +22.8%</span> <span class="tk down" data-ticker="CRM" data-pct="-4.2"><b>CRM</b> −4.2%</span> <span class="tk down" data-ticker="ADBE" data-pct="-1.3"><b>ADBE</b> −1.3%</span></div></div><p>This week usage names rose and seat names fell.</p></div>
+    </article>
+
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h"><svg class="si" aria-hidden="true"><use href="#i-layers"/></svg>Also this week</h2>
+    <div class="layers">
+      <div class="layer" id="layer-1-2">
+        <div class="layer-head">
+          <h3 class="up" data-layer="1-2" data-pct="14.3">EDA and IP<span class="p">+14.3%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="ARM" data-pct="24.4"><b>Best</b> ARM +24.4%</span> <span class="tk up" data-ticker="CDNS" data-pct="8.0"><b>Worst</b> CDNS +8.0%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="ARM" data-pct="24.4"><b>ARM</b> +24.4%</span><p>Named co-developer of Anthropic's Model Hardware Standard for agents running robots and machines, with AWS, Infineon, NXP and Oracle (Dec 16). No terms. The rest of the move came with the rally. <a href="https://newsroom.arm.com/blog/arm-anthropic-model-hardware-standard">Arm: Arm and Anthropic on the Model Hardware Standard</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-3">
+        <div class="layer-head">
+          <h3 class="up" data-layer="3" data-pct="11.6">Chip designers<span class="p">+11.6%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="ALAB" data-pct="28.6"><b>Best</b> ALAB +28.6%</span> <span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>Worst</b> 688256.SS −6.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span><p>No company news found. Cloudflare signed a seven-year, $7.9bn CPU compute contract with an unnamed US AI company (Dec 14); it names no chip supplier. <a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000063/net8k12142026exhibit991.htm">Cloudflare: $7.9bn compute contract (SEC 8-K)</a></p></li>
+          <li><span class="tk up" data-ticker="ALAB" data-pct="28.6"><b>ALAB</b> +28.6%</span><p>No company news found for the move; see This week, item 2. <a href="https://www.thestandard.com.hk/finance/article/351714/Stocks-surge-Nasdaq-leaps-more-than-4-as-tech-powers-rally">Reuters (via The Standard): Nasdaq leaps as tech powers rally, Dec 17</a></p></li>
+          <li><span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>688256.SS</b> −6.1%</span><p>No news found. Fell in a week the US chip names rallied; see This week, item 4.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-4">
+        <div class="layer-head">
+          <h3 class="up" data-layer="4" data-pct="10.3">Equipment<span class="p">+10.3%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="AXTI" data-pct="22.5"><b>Best</b> AXTI +22.5%</span> <span class="tk up" data-ticker="AMAT" data-pct="5.9"><b>Worst</b> AMAT +5.9%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="AXTI" data-pct="22.5"><b>AXTI</b> +22.5%</span><p>No news found for the move.</p></li>
+          <li><span class="tk up" data-ticker="ASML" data-pct="9.2"><b>ASML</b> +9.2%</span><p>The MATCH Act, in the package the Senate passed on Dec 20, gives allies 150 days to match US controls on chipmaking tools. <a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a> · <a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-5">
+        <div class="layer-head">
+          <h3 class="up" data-layer="5" data-pct="4.7">Foundry and packaging<span class="p">+4.7%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="GFS" data-pct="8.7"><b>Best</b> GFS +8.7%</span> <span class="tk down" data-ticker="1347.HK" data-pct="-0.5"><b>Worst</b> 1347.HK −0.5%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="005930.KS" data-pct="1.3"><b>005930.KS</b> +1.3%</span><p>No news found for the move; it lagged SK hynix and the US memory names.</p></li>
+          <li><span class="tk up" data-ticker="0981.HK" data-pct="0.1"><b>0981.HK</b> +0.1%</span><p>No news found.</p></li>
+          <li><span class="tk down" data-ticker="1347.HK" data-pct="-0.5"><b>1347.HK</b> −0.5%</span><p>No news found.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-6">
+        <div class="layer-head">
+          <h3 class="up" data-layer="6" data-pct="14.5">Memory and storage<span class="p">+14.5%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="P" data-pct="27.0"><b>Best</b> P +27.0%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>Worst</b> 000660.KS +5.2%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span><p>Wells Fargo downgraded to Equal Weight on Dec 17. See This week, item 3. <a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a> · <a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a></p></li>
+          <li><span class="tk up" data-ticker="P" data-pct="27.0"><b>P</b> +27.0%</span><p>No news found for the layer's biggest move. Storage followed Micron's Apple deal on Dec 16. <a href="https://www.cnbc.com/2026/12/16/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 16</a></p></li>
+          <li><span class="tk up" data-ticker="STX" data-pct="20.4"><b>STX</b> +20.4%</span><p>No company news found; the disk makers rose with Everpure.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-7">
+        <div class="layer-head">
+          <h3 class="up" data-layer="7" data-pct="13.4">Networking and optics<span class="p">+13.4%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="CIEN" data-pct="20.7"><b>Best</b> CIEN +20.7%</span> <span class="tk up" data-ticker="AAOI" data-pct="1.2"><b>Worst</b> AAOI +1.2%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="COHR" data-pct="14.7"><b>COHR</b> +14.7%</span><p>BofA upgraded to Buy on Dec 14. STMicro signed a second multi-billion-dollar AWS deal for indium phosphide lasers on Dec 16, with warrants for up to 13.6m ST shares: a new laser supplier for the incumbents to face. <a href="https://www.sec.gov/Archives/edgar/data/932787/000094787126001106/ss7174419_6k-2.htm">STMicroelectronics: expanded AWS laser agreement (SEC 6-K)</a></p></li>
+          <li><span class="tk up" data-ticker="CIEN" data-pct="20.7"><b>CIEN</b> +20.7%</span><p>Susquehanna initiated at Positive on Dec 16. <a href="https://www.cnbc.com/2026/12/16/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 16</a></p></li>
+          <li><span class="tk up" data-ticker="AAOI" data-pct="1.2"><b>AAOI</b> +1.2%</span><p>No news found; it barely rose while the layer rallied.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8a">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8a" data-pct="13.8">Servers and ODMs<span class="p">+13.8%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="SMCI" data-pct="20.8"><b>Best</b> SMCI +20.8%</span> <span class="tk up" data-ticker="2382.TW" data-pct="7.5"><b>Worst</b> 2382.TW +7.5%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="DELL" data-pct="17.8"><b>DELL</b> +17.8%</span><p>No company news found. Jabil raised its fiscal 2027 outlook to $50.4bn of revenue, about $27.6bn of it AI-related, up 92% (Dec 16). <a href="https://investors.jabil.com/news/news-details/2026/Jabil-Posts-First-Quarter-Results/default.aspx">Jabil: first-quarter fiscal 2027 results</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8b">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8b" data-pct="12.8">Power, cooling and grid<span class="p">+12.8%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="CEG" data-pct="21.1"><b>Best</b> CEG +21.1%</span> <span class="tk up" data-ticker="SU.PA" data-pct="2.1"><b>Worst</b> SU.PA +2.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="GEV" data-pct="19.4"><b>GEV</b> +19.4%</span><p>Citigroup upgraded to Buy on Dec 14.</p></li>
+          <li><span class="tk up" data-ticker="ETN" data-pct="4.7"><b>ETN</b> +4.7%</span><p>Wells Fargo downgraded to Equal Weight on Dec 15, a week after Wolfe; the weakest US name in the layer.</p></li>
+          <li><span class="tk up" data-ticker="CEG" data-pct="21.1"><b>CEG</b> +21.1%</span><p>No company news found. ERCOT's audit: developers say Texas data centers would need 184.3 GW by 2032; 234 of 252 projects in the first study group may proceed (KUT). <a href="https://www.kut.org/energy-environment/2026-12-11/texas-power-use-could-triple-by-2032-due-to-data-centers-ercot-audit-finds">KUT: Texas power use could triple by 2032 on data centers, ERCOT audit finds</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8c">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8c" data-pct="10.9">Analog and power chips<span class="p">+10.9%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="SITM" data-pct="18.6"><b>Best</b> SITM +18.6%</span> <span class="tk up" data-ticker="MCHP" data-pct="8.4"><b>Worst</b> MCHP +8.4%</span></span>
+        </div>
+        <p class="quiet">No news that changes a view.</p>
+      </div>
+      <div class="layer" id="layer-8d">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8d" data-pct="13.4">Data center real estate<span class="p">+13.4%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="WULF" data-pct="21.6"><b>Best</b> WULF +21.6%</span> <span class="tk up" data-ticker="DLR" data-pct="6.3"><b>Worst</b> DLR +6.3%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="WULF" data-pct="21.6"><b>WULF</b> +21.6%</span><p>Priced $5.25bn of 10.25% notes for its Anthropic campus; Anthropic pays part of the interest. See The trend, D07. <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a> · <a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a></p></li>
+          <li><span class="tk up" data-ticker="DLR" data-pct="6.3"><b>DLR</b> +6.3%</span><p>Barclays upgraded DLR and EQIX to Overweight on Dec 15.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-9">
+        <div class="layer-head">
+          <h3 class="up" data-layer="9" data-pct="14.7">Cloud and neoclouds<span class="p">+14.7%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>Best</b> CRWV +36.2%</span> <span class="tk up" data-ticker="MSFT" data-pct="2.8"><b>Worst</b> MSFT +2.8%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span><p>Closed a $4.3bn investment-grade loan on Dec 14 and rose into its Nasdaq-100 exit on Dec 21. See This week, item 1. <a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a> · <a href="https://mondovisione.com/news/nasdaq-announces-annual-reconstitution-of-the-nasdaq100-index-20261212/">Mondo Visione: Nasdaq announces the annual Nasdaq-100 reconstitution</a></p></li>
+          <li><span class="tk up" data-ticker="NBIS" data-pct="26.0"><b>NBIS</b> +26.0%</span><p>Baird downgraded to Neutral on Dec 16; no company news found for the gain.</p></li>
+          <li><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span><p>See This week, item 1. <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a> · <a href="https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html">CNBC: Oracle second-quarter results</a></p></li>
+          <li><span class="tk up" data-ticker="GOOGL" data-pct="5.1"><b>GOOGL</b> +5.1%</span><p>Redesigned its Gemini agent (Dec 14) to take on Meta's Muse; Meta fell that day. <a href="https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html">CNBC: Google redesigns its Gemini agent</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-10-11">
+        <div class="layer-head">
+          <h3 class="up" data-layer="10-11" data-pct="6.4">Models, software and adoption<span class="p">+6.4%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>Best</b> DDOG +22.8%</span> <span class="tk down" data-ticker="ACN" data-pct="-7.0"><b>Worst</b> ACN −7.0%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="ACN" data-pct="-7.0"><b>ACN</b> −7.0%</span><p>Beat and held its 3–6% outlook (Dec 17); Jefferies upgraded to Buy (Dec 18). The universe's worst name on the week. <a href="https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results">Accenture: first-quarter fiscal 2027 results</a> · <a href="https://www.cnbc.com/2026/12/18/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 18</a></p></li>
+          <li><span class="tk down" data-ticker="CRM" data-pct="-4.2"><b>CRM</b> −4.2%</span><p>KeyBanc downgraded to Underweight on Dec 16 on 2027 IT budget competition. <a href="https://www.cnbc.com/2026/12/16/wall-street-stocks-by-analyst-calls-like-nvidia.html">CNBC: the day's analyst calls, Dec 16</a></p></li>
+          <li><span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>DDOG</b> +22.8%</span><p>No company news found; usage-priced software rebounded with the rally.</p></li>
+          <li><span class="tk down" data-ticker="ADBE" data-pct="-1.3"><b>ADBE</b> −1.3%</span><p>No company news found.</p></li>
+          <li><span class="tk up" data-ticker="2513.HK" data-pct="22.2"><b>2513.HK</b> +22.2%</span><p>No company news found. GLM 5.3 Flash stays among the most-used models on OpenRouter. <a href="https://openrouter.ai/rankings">OpenRouter: model rankings by tokens</a></p></li>
+          <li><span class="tk down" data-ticker="0100.HK" data-pct="-3.9"><b>0100.HK</b> −3.9%</span><p>No company news found; Hong Kong's AI model names fell on Dec 15.</p></li>
+          <li><span class="tk down" data-ticker="0020.HK" data-pct="-3.0"><b>0020.HK</b> −3.0%</span><p>No news found.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h"><svg class="si" aria-hidden="true"><use href="#i-calendar"/></svg>Coming up</h2>
+    <div class="row"><span class="when">Dec 21</span><span>Nasdaq-100 changes take effect before the open: Anthropic in; CoreWeave and Microchip out. The House votes on the Senate's chip package under suspension of the rules (two-thirds needed). <a href="https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html">CNBC: Anthropic set to join the Nasdaq-100</a> · <a href="https://mondovisione.com/news/nasdaq-announces-annual-reconstitution-of-the-nasdaq100-index-20261212/">Mondo Visione: Nasdaq announces the annual Nasdaq-100 reconstitution</a> · <a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a></span></div>
+    <div class="row"><span class="when">Dec 23</span><span>November personal income and PCE prices, and the third estimate of third-quarter GDP: the last inflation read before January's Fed meeting.</span></div>
+    <div class="row"><span class="when">Dec 24–25</span><span>US markets close at 1pm on Dec 24 and stay shut on Dec 25. No universe earnings in the next two weeks.</span></div>
+    <div class="row"><span class="when">Dec 28</span><span>TeraWulf's $5.25bn notes are expected to close. <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a></span></div>
+    <div class="row"><span class="when">Jan 1</span><span>Korea's full-December exports: the cleanest read on memory volumes into 2027. <a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a></span></div>
+    <div class="row"><span class="when">Jan 3</span><span>This Congress ends; any chip bill not passed by both chambers lapses. <a href="https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html">CNBC: Congress tries to squeeze chip export controls through</a></span></div>
+    <div class="row"><span class="when">Jan 8</span><span>December jobs report; with December CPI, it decides the January hike Williams and Bowman left open. <a href="https://www.newyorkfed.org/newsevents/speeches/2026/wil261215">New York Fed: Williams, The Undiscovered Country, Dec 15</a></span></div>
+    <div class="row"><span class="when">Jan 29</span><span>Requested date for Nvidia's board and general counsel to appear before Senate Banking. <a href="https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling">Roll Call: senators drill in on Lutnick over Nvidia chip smuggling</a></span></div>
+  </section>
+
+  <section class="sources" aria-labelledby="src-h">
+    <h2 id="src-h"><svg class="si" aria-hidden="true"><use href="#i-news"/></svg>All sources this week</h2>
+    <div>
+      <h3>Filings, releases and data</h3>
+      <ul>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a> <span class="why"> — Oracle's funding plan and deferred outlays.</span></li>
+        <li><a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a> <span class="why"> — Micron's quarter and guide.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a> <span class="why"> — how Anthropic shares TeraWulf's interest cost.</span></li>
+        <li><a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a> <span class="why"> — CoreWeave's investment-grade loan.</span></li>
+        <li><a href="https://investors.jabil.com/news/news-details/2026/Jabil-Posts-First-Quarter-Results/default.aspx">Jabil: first-quarter fiscal 2027 results</a> <span class="why"> — Jabil's AI-heavy outlook.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/932787/000094787126001106/ss7174419_6k-2.htm">STMicroelectronics: expanded AWS laser agreement (SEC 6-K)</a> <span class="why"> — STMicro's laser deal with AWS.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000063/net8k12142026exhibit991.htm">Cloudflare: $7.9bn compute contract (SEC 8-K)</a> <span class="why"> — Cloudflare's CPU compute contract.</span></li>
+        <li><a href="https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results">Accenture: first-quarter fiscal 2027 results</a> <span class="why"> — Accenture's quarter.</span></li>
+        <li><a href="https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm">Federal Reserve: Bowman, Cross Currents in the U.S. Economy, Dec 16</a> <span class="why"> — Bowman on AI financing.</span></li>
+        <li><a href="https://www.newyorkfed.org/newsevents/speeches/2026/wil261215">New York Fed: Williams, The Undiscovered Country, Dec 15</a> <span class="why"> — Williams on AI and the 2027 rate path.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Reporting</h3>
+      <ul>
+        <li><a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a> <span class="why"> — Oracle's call.</span></li>
+        <li><a href="https://www.ft.com/content/37126882-07b0-4905-be2b-3f07de47f34e">FT: Nvidia nears $17bn chip sale to Anthropic</a> <span class="why"> — Nvidia's guarantee for Anthropic.</span></li>
+        <li><a href="https://www.thestandard.com.hk/finance/article/351714/Stocks-surge-Nasdaq-leaps-more-than-4-as-tech-powers-rally">Reuters (via The Standard): Nasdaq leaps as tech powers rally, Dec 17</a> <span class="why"> — the chips' best two days since 2002.</span></li>
+        <li><a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a> <span class="why"> — Lutnick's hearing.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a> <span class="why"> — the Senate's chip package.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a> <span class="why"> — Micron and 2028.</span></li>
+        <li><a href="https://www.koreaherald.com/article/10975513">Korea Herald (Yonhap): exports for Dec 1–20</a> <span class="why"> — Korea's Dec 1–20 exports.</span></li>
+        <li><a href="https://www.kut.org/energy-environment/2026-12-11/texas-power-use-could-triple-by-2032-due-to-data-centers-ercot-audit-finds">KUT: Texas power use could triple by 2032 on data centers, ERCOT audit finds</a> <span class="why"> — ERCOT's data-center audit.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Analysis and views</h3>
+      <ul>
+        <li><a href="https://www.hedgeweek.com/news/hedge-fund-short-participation-in-six-magnificent-seven-stocks-hits-2026-highs">Hedgeweek: hedge-fund short participation in six Magnificent Seven stocks hits 2026 highs</a> <span class="why"> — how crowded the shorts were.</span></li>
+        <li><a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a> <span class="why"> — what each chip provision does.</span></li>
+        <li><a href="https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/">TrendForce: weakening NAND prices challenge Micron's tight-supply outlook</a> <span class="why"> — the NAND case against Micron.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Prices are weekly moves to Friday's close, as of 2026-12-20 19:51 ET. Layer moves are equal-weight averages of the names in each layer.</p>
+    <p>Compiled by AI agents working from a human investor's framework. Please read as a starting point for your own research, not as investment advice. Reads are the agents' judgement; facts link to their source.</p>
+  </footer>
+
+</div>
+</body>
+</html>

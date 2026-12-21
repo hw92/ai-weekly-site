@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 板块周报 W51</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --ink: #111827; --muted: #586174; --faint: #dfe3ea;
+    --accent: #2447b3; --accent-soft: #e8edfb; --read: #0f5f4a; --pill-bg: #eef1f6;
+    --up: #0b7a4b; --up-bg: #e3f4ea; --down: #b42318; --down-bg: #fbe9e7; --flat: #586174; --flat-bg: #eef1f6;
+    --tile-ring: rgba(17, 24, 39, 0.08);
+    --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0e1117; --surface: #161b24; --ink: #e6e9ef; --muted: #9aa3b4; --faint: #2a3140;
+      --accent: #93a9ff; --accent-soft: #1d2640; --read: #6fd3b3; --pill-bg: #1e2532;
+      --up: #5fd39a; --up-bg: #12301f; --down: #ff8a7a; --down-bg: #3a1a16; --flat: #9aa3b4; --flat-bg: #1e2532;
+      --tile-ring: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; padding: 32px 16px 56px; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  p { margin: 0; }
+  .mono, .meta, .date, .src, .who { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); }
+
+  /* Masthead */
+  header { display: grid; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 38px); line-height: 1.05; margin: 0; text-wrap: balance; }
+  .deck { color: var(--muted); max-width: 62ch; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 14px; }
+  .si { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 6px; }
+
+  /* Ticker chips: every number here is copied from market.json */
+  .tks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk { display: inline-flex; align-items: baseline; gap: 6px; padding: 1px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+        font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--flat-bg); color: var(--flat); }
+  .tk.up { background: var(--up-bg); color: var(--up); }
+  .tk.down { background: var(--down-bg); color: var(--down); }
+  .tk b { font-weight: 600; color: var(--ink); }
+
+  /* Market bar and chain strip */
+  .market { display: grid; gap: 10px; }
+  .market .label { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .lyr { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; text-decoration: none; background: var(--flat-bg); color: var(--flat); border: 1px solid transparent; }
+  .lyr:hover { border-color: currentColor; }
+  .lyr.up { background: var(--up-bg); color: var(--up); }
+  .lyr.down { background: var(--down-bg); color: var(--down); }
+  .lyr .n { font-size: 12px; line-height: 1.25; color: var(--ink); }
+  .lyr .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Source tile, kicker, pill */
+  .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px var(--tile-ring);
+          background: #1f2937; color: #fff; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+  .logo.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+  .logo svg { width: 16px; height: 16px; }
+  .t-filing { background: #003e6b; } .t-data { background: #0f766e; } .t-scoop { background: #7c3aed; } .t-analysis { background: #b45309; }
+  .t-social { background: #be185d; } .t-company { background: #24292f; } .t-policy { background: #b42318; } .t-cal { background: var(--accent); color: var(--surface); }
+  .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .who b { color: var(--ink); font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--pill-bg); color: var(--muted);
+          font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* This week */
+  .top { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px 22px 8px; }
+  .top ol { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+  .top li { counter-increment: rank; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; padding-block: 16px; border-top: 1px solid var(--faint); }
+  .top li:first-child { border-top: 0; padding-top: 0; }
+  .top li::before { content: counter(rank); font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--accent); }
+  .top h3 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  .top .body { display: grid; gap: 8px; }
+  .top .body p { max-width: 66ch; }
+  .read { color: var(--read); font-weight: 500; }
+  .read b, .look b { font-weight: 600; }
+  .look { font-size: 15px; }
+  .src { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+  /* The trend */
+  .trend { display: grid; gap: 18px; }
+  .trend h2 { margin: 0; }
+  .thread { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px; display: grid; gap: 12px; }
+  .thread .q { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .thread p { max-width: 66ch; }
+  .lean { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .lean b { color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .against { border-left: 3px solid var(--down); padding: 2px 0 2px 12px; }
+  .against b { color: var(--down); font-weight: 600; }
+  .sub { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 -4px; }
+  .qs { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 66ch; }
+  .reading { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .reading li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 14px; padding-top: 12px; border-top: 1px solid var(--faint); }
+  .reading .step { grid-row: span 2; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 3px; }
+  .reading a { font-weight: 500; }
+  .reading .why { font-size: 14.5px; color: var(--muted); }
+
+  .score { border: 1px solid var(--faint); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+  .verdict { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .verdict.held { color: var(--up); } .verdict.wrong { color: var(--down); } .verdict.open { color: var(--muted); }
+
+  /* Also this week */
+  .layers { display: grid; gap: 26px; }
+  .layer { display: grid; gap: 10px; scroll-margin-top: 16px; }
+  .layer + .layer { padding-top: 24px; border-top: 1px solid var(--faint); }
+  .layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .layer h3 { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0; }
+  .layer h3 .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .layer h3.up .p { color: var(--up); } .layer h3.down .p { color: var(--down); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .items li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+  .items .tk { justify-self: start; margin-top: 2px; }
+  .items p { max-width: 62ch; }
+  .quiet { color: var(--muted); font-style: italic; }
+
+  /* Coming up */
+  .ahead { background: var(--accent-soft); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+  .ahead h2 { margin: 0; }
+  .ahead .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
+  .ahead .when { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding-top: 3px; }
+
+  /* Sources */
+  .sources { display: grid; gap: 14px; border-top: 1px solid var(--faint); padding-top: 20px; }
+  .sources h2 { margin: 0; }
+  .sources h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+  .sources ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14.5px; }
+  .sources .why { color: var(--muted); }
+
+  footer { font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
+
+  @media (max-width: 520px) {
+    .top { padding: 18px 16px 4px; }
+    .top li { grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; }
+    .top h3 { font-size: 19px; }
+    .thread { padding: 18px 16px; }
+    .thread .q { font-size: 21px; }
+    .reading li, .items li { grid-template-columns: 1fr; }
+    .reading .step { grid-row: auto; }
+  }
+</style>
+<style>
+  .lang { margin-left: auto; text-transform: none; letter-spacing: 0; display: inline-flex; border: 1px solid var(--line, #d0d5dd); border-radius: 999px; overflow: hidden; }
+  .lang a, .lang b { padding: 2px 12px; text-decoration: none; font-weight: 500; }
+  .lang b { background: var(--ink, #111); color: var(--bg, #fff); }
+</style>
+<style>
+  .score { display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: start; border-top: 1px solid var(--faint); padding-top: 10px; }
+  .score .row p { margin: 0; max-width: 66ch; }
+  .score .v { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .score .v.held { color: var(--up); } .score .v.wrong { color: var(--down); } .score .v.open, .score .v.mixed { color: var(--muted); }
+</style>
+<style>
+  body, h1, h2, h3, .thread .q, .layer h3, .top h3 { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+  h2, .sub, .meta, .market .label, .reading .step { letter-spacing: 0.04em; }
+  h1 { line-height: 1.2; } .top h3, .thread .q { line-height: 1.35; } body { line-height: 1.7; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g></symbol>
+</defs></svg>
+
+<div class="page">
+
+  <header>
+    <div class="meta">
+      <span>AI 板块周报 · 第 3 期</span>
+      <span>第 51 周 · 2026年12月14日 – 12月20日</span>
+      <span class="lang" role="navigation" aria-label="Language"><a href="index.html" lang="en">EN</a><b>中文</b></span>
+    </div>
+    <h1>甲骨文称资金到位、新型算力云领涨 · 芯片股创 2002 年以来最佳两日 · 美光创纪录指引遇上 2028 年之问</h1>
+    <p class="deck">标题约 20 秒读完，前五条约 6 分钟，全页约 20 分钟。价格为截至周五收盘的周涨跌幅。</p>
+
+    <div class="market" aria-label="本周产业链 · 各环节等权平均涨跌幅 · 点击环节查看相关新闻">
+      <div class="tks">
+        <span class="tk up" data-ticker="SPY" data-pct="3.1"><b>标普 500</b> +3.1%</span> <span class="tk up" data-ticker="QQQ" data-pct="5.8"><b>纳斯达克 100</b> +5.8%</span> <span class="tk up" data-ticker="SMH" data-pct="10.2"><b>半导体 (SMH)</b> +10.2%</span> <span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="MSFT" data-pct="2.8"><b>MSFT</b> +2.8%</span> <span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span>
+      </div>
+      <span class="label">本周产业链 · 各环节等权平均涨跌幅 · 点击环节查看相关新闻</span>
+      <div class="chain">
+        <a class="lyr up" href="#layer-1-2" data-layer="1-2" data-pct="14.3"><span class="n">EDA 与 IP</span><span class="p">+14.3%</span></a>
+        <a class="lyr up" href="#layer-3" data-layer="3" data-pct="11.6"><span class="n">芯片设计</span><span class="p">+11.6%</span></a>
+        <a class="lyr up" href="#layer-4" data-layer="4" data-pct="10.3"><span class="n">半导体设备</span><span class="p">+10.3%</span></a>
+        <a class="lyr up" href="#layer-5" data-layer="5" data-pct="4.7"><span class="n">晶圆代工与封装</span><span class="p">+4.7%</span></a>
+        <a class="lyr up" href="#layer-6" data-layer="6" data-pct="14.5"><span class="n">存储</span><span class="p">+14.5%</span></a>
+        <a class="lyr up" href="#layer-7" data-layer="7" data-pct="13.4"><span class="n">网络与光通信</span><span class="p">+13.4%</span></a>
+        <a class="lyr up" href="#layer-8a" data-layer="8a" data-pct="13.8"><span class="n">服务器与 ODM</span><span class="p">+13.8%</span></a>
+        <a class="lyr up" href="#layer-8b" data-layer="8b" data-pct="12.8"><span class="n">电力、散热与电网</span><span class="p">+12.8%</span></a>
+        <a class="lyr up" href="#layer-8c" data-layer="8c" data-pct="10.9"><span class="n">模拟与功率芯片</span><span class="p">+10.9%</span></a>
+        <a class="lyr up" href="#layer-8d" data-layer="8d" data-pct="13.4"><span class="n">数据中心地产</span><span class="p">+13.4%</span></a>
+        <a class="lyr up" href="#layer-9" data-layer="9" data-pct="14.7"><span class="n">云与新型算力云</span><span class="p">+14.7%</span></a>
+        <a class="lyr up" href="#layer-10-11" data-layer="10-11" data-pct="6.4"><span class="n">模型、软件与应用</span><span class="p">+6.4%</span></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="top" aria-labelledby="top-h">
+    <h2 id="top-h">本周要闻</h2>
+    <ol>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">ORCL</span>
+              <span class="who"><b>甲骨文、CoreWeave、TeraWulf</b> · 12月14–16日</span>
+              <a class="pill" href="#layer-9" style="text-decoration:none">云与新型算力云</a>
+            </div>
+            <h3>甲骨文称资金已覆盖至 2030 财年；新型算力云领涨全产业链</h3>
+          </div>
+          <p>甲骨文通过股票和票据募资 200 亿美元，称 2027 至 2030 财年的投资周期资金已全部到位，其中约 1,100 亿美元支出由客户预付款、客户自备硬件和供应商融资承担。本季度自由现金流为 −244 亿美元；因按美国远程访问芯片的规则剔除部分合同，积压订单降至 6,380 亿美元。CoreWeave 完成 43 亿美元投资级贷款；TeraWulf 为一个 Anthropic 园区发行 52.5 亿美元、票息 10.25% 的票据。</p>
+          <div class="tks"><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span> <span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span> <span class="tk up" data-ticker="NBIS" data-pct="26.0"><b>NBIS</b> +26.0%</span> <span class="tk up" data-ticker="WULF" data-pct="21.6"><b>WULF</b> +21.6%</span> <span class="tk up" data-ticker="CIFR" data-pct="18.4"><b>CIFR</b> +18.4%</span></div>
+          <p class="read"><b>解读：</b> 市场买了“资金到位”，没理会现金消耗：云与新型算力云是涨幅最大的环节，CoreWeave 在被移出指数前一路上涨。但要看是谁在出钱：客户、供应商，以及在 TeraWulf 案例里替房东付一部分利息的租户。信贷是通的，但价格是垃圾债水平，风险被推向产业链下游。</p>
+          <p class="look"><b>关注：</b> <b>WULF</b> 10.25% 的票息中 Anthropic 承担 1.6875 个百分点；票据 12 月 28 日交割 · <b>DELL</b> 客户自备硬件和供应商融资，把服务器厂商纳入了甲骨文的融资方案 · <b>NBIS</b> Baird 12 月 16 日将其下调至“中性”，股价照样上涨。</p>
+          <div class="src"><a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a> · <a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a> · <a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a> · <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-data" aria-hidden="true">SOX</span>
+              <span class="who"><b>路透社、PBS、Hazeltree</b> · 12月15–17日</span>
+              <a class="pill" href="#layer-3" style="text-decoration:none">芯片设计</a>
+            </div>
+            <h3>芯片股创 2002 年以来最佳两日：北京一则通报引发空头回补</h3>
+          </div>
+          <p>北京方面称，特朗普 12 月 15 日对习近平表示美国“愿意向中国出口更多芯片”；一位美国官员称政策没有变化。随后费城半导体指数录得 2002 年 11 月以来最大两日涨幅（路透社），恰在季度期权到期之前。基金此前空头拥挤：英伟达的多空基金数量比从 1 月的 4.76 降至 11 月的 1.94（Hazeltree）。</p>
+          <div class="tks"><span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span> <span class="tk up" data-ticker="ALAB" data-pct="28.6"><b>ALAB</b> +28.6%</span> <span class="tk up" data-ticker="ARM" data-pct="24.4"><b>ARM</b> +24.4%</span> <span class="tk up" data-ticker="MRVL" data-pct="17.7"><b>MRVL</b> +17.7%</span> <span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span></div>
+          <p class="read"><b>解读：</b> 本周多数芯片设计公司没有基本面消息，领涨的是弹性最高的股票：这是仓位驱动，不是新判断。英伟达再次跑输所在环节，折价仍是公司自身的问题。让这波上涨站得住的，是 1 月的业绩指引，而不是一则华盛顿否认的晚宴通报。</p>
+          <p class="look"><b>关注：</b> <b>ARM</b> 唯一有消息的：成为 Anthropic 面向机器端智能体的硬件标准的共同开发方（12 月 16 日） · <b>ALAB</b> 没有公司消息；一只拥挤的股票，靠高弹性上涨 · <b>NVDA</b> 跑输所在环节；参议院要求其董事会 1 月 29 日前出席。</p>
+          <div class="src"><a href="https://www.thestandard.com.hk/finance/article/351714/Stocks-surge-Nasdaq-leaps-more-than-4-as-tech-powers-rally">Reuters (via The Standard): Nasdaq leaps as tech powers rally, Dec 17</a> · <a href="https://pbs.org/newshour/world/chinas-xi-jinping-says-trump-told-him-the-u-s-could-export-more-computing-chips-to-china">PBS NewsHour: Xi says Trump told him the US could export more chips</a> · <a href="https://www.cnbc.com/2026/12/16/us-export-more-chips-china.html">CNBC: US willing to export more chips to China, Beijing says</a> · <a href="https://www.hedgeweek.com/news/hedge-fund-short-participation-in-six-magnificent-seven-stocks-hits-2026-highs">Hedgeweek: hedge-fund short participation in six Magnificent Seven stocks hits 2026 highs</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">MU</span>
+              <span class="who"><b>美光、富国银行、TrendForce</b> · 12月16–18日</span>
+              <a class="pill" href="#layer-6" style="text-decoration:none">存储</a>
+            </div>
+            <h3>美光指引创纪录却下跌；硬盘厂商和 Everpure 跑赢</h3>
+          </div>
+          <p>美光 2027 财年一季度收入 636.1 亿美元，上年同期为 136.4 亿美元。二季度收入指引 680 亿美元，毛利率约 87%，与刚公布的季度持平；财报后股价下跌。富国银行 12 月 17 日将其下调至“标配”。苹果承诺约 85 亿美元，从 2028 年起采购美光在美国生产的 LPDDR5X。</p>
+          <div class="tks"><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>000660.KS</b> +5.2%</span> <span class="tk up" data-ticker="STX" data-pct="20.4"><b>STX</b> +20.4%</span> <span class="tk up" data-ticker="WDC" data-pct="20.1"><b>WDC</b> +20.1%</span> <span class="tk up" data-ticker="P" data-pct="27.0"><b>P</b> +27.0%</span></div>
+          <p class="read"><b>解读：</b> 没人质疑 2027 年。毛利率指引持平说明涨价已经停止，股价交易的是 2028 年的问题，而这个问题没有哪份财报能回答。资金在没有消息的情况下流向了硬盘厂商和 Everpure：买家想要存储的量，又不想承担 DRAM 价格见顶的风险。</p>
+          <p class="look"><b>关注：</b> <b>STX</b> 没有公司消息；硬盘厂商与 Everpure 领涨本环节 · <b>P</b> 本环节涨幅最大，未找到消息 · <b>000660.KS</b> 跑输本环节，尽管韩国 12 月 1–20 日芯片出口增长 237.3%。</p>
+          <div class="src"><a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a> · <a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a> · <a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a> · <a href="https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/">Apple: Micron and Apple expand partnership with American-made memory</a> · <a href="https://www.trendforce.com/news/2026-12-16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/">TrendForce: DDR5 spot falls 5.28%; NAND declines expected to moderate, Dec 16</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-filing" aria-hidden="true">GOV</span>
+              <span class="who"><b>参议院银行委员会、商务部、参议院</b> · 12月17–20日</span>
+              <a class="pill" href="#layer-3" style="text-decoration:none">芯片设计</a>
+            </div>
+            <h3>卢特尼克披露 12.7 万颗 H200 许可证；参议院通过芯片追踪法案包</h3>
+          </div>
+          <p>卢特尼克 12 月 17 日在参议院银行委员会表示，商务部已批准向中国出口 12.7 万颗 H200，加征 25% 关税；要求芯片加装位置验证软件的规则将在“未来一个月内”出台。委员会要求英伟达董事会 1 月 29 日前出席。12 月 20 日，参议院以一致同意方式通过《芯片安全法案》《MATCH 法案》和《AI 监督法案》；众议院 12 月 21 日表决，需三分之二多数。</p>
+          <div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="ASML" data-pct="9.2"><b>ASML</b> +9.2%</span> <span class="tk up" data-ticker="AMAT" data-pct="5.9"><b>AMAT</b> +5.9%</span> <span class="tk up" data-ticker="LRCX" data-pct="8.3"><b>LRCX</b> +8.3%</span> <span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>688256.SS</b> −6.1%</span></div>
+          <p class="read"><b>解读：</b> 规则在边缘收紧，持证销售照常进行：追踪、许可证抄送国会、盟友设备管制，而不是禁售。真正涉及金额的是 MATCH：它给盟友 150 天时间跟进美国的设备管制。中国芯片股完全没有参与这波上涨。</p>
+          <p class="look"><b>关注：</b> <b>ASML</b> MATCH 将要求盟友的设备商遵守美国对华规则 · <b>NVDA</b> 董事会被要求 1 月 29 日前作证；H200 许可证就是受影响的中国收入 · <b>688256.SS</b> 半导体指数大涨的一周里下跌；未找到消息。</p>
+          <div class="src"><a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a> · <a href="https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling">Roll Call: senators drill in on Lutnick over Nvidia chip smuggling</a> · <a href="https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/">OPB: five takeaways from Lutnick's Senate testimony</a> · <a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a> · <a href="https://www.pbs.org/newshour/politics/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations">AP (via PBS): Congress rushes to tighten AI export controls</a> · <a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">ACN</span>
+              <span class="who"><b>埃森哲、KeyBanc、杰富瑞</b> · 12月16–18日</span>
+              <a class="pill" href="#layer-10-11" style="text-decoration:none">模型、软件与应用</a>
+            </div>
+            <h3>埃森哲业绩超预期仍下跌，KeyBanc 下调 Salesforce；按用量计费的公司反弹</h3>
+          </div>
+          <p>埃森哲收入增长 4% 至 194.4 亿美元，新签订单增长 2%；维持 3%–6% 的全年增长指引，但二季度收入指引为 178.5 亿–185 亿美元。股价下跌；杰富瑞 12 月 18 日将其上调评级。KeyBanc 12 月 16 日将 Salesforce 下调至“低配”：“2027 年将是 IT 预算竞争开始拖累的一年”。按用量计费的 Datadog 和 Snowflake 上涨。</p>
+          <div class="tks"><span class="tk down" data-ticker="ACN" data-pct="-7.0"><b>ACN</b> −7.0%</span> <span class="tk down" data-ticker="CRM" data-pct="-4.2"><b>CRM</b> −4.2%</span> <span class="tk down" data-ticker="ADBE" data-pct="-1.3"><b>ADBE</b> −1.3%</span> <span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>DDOG</b> +22.8%</span> <span class="tk up" data-ticker="SNOW" data-pct="11.3"><b>SNOW</b> +11.3%</span></div>
+          <p class="read"><b>解读：</b> 上周我们说计费模式没有让软件股分化。这周分化了：按用量计费的公司随 AI 交易上涨，按席位计费的下跌。KeyBanc 点出了机制：AI 支出来自应用软件预算。一周不算趋势；四季度的席位数据会检验它。</p>
+          <p class="look"><b>关注：</b> <b>NOW</b> 按席位计费的平台，12 月 16 日随 Salesforce 下跌 · <b>DDOG</b> 本环节涨幅最大，没有公司消息 · <b>ACN</b> 获杰富瑞上调，股价仍是本周全股票池最差。</p>
+          <div class="src"><a href="https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results">Accenture: first-quarter fiscal 2027 results</a> · <a href="https://www.cnbc.com/2026/12/16/wall-street-stocks-by-analyst-calls-like-nvidia.html">CNBC: the day's analyst calls, Dec 16</a> · <a href="https://www.cnbc.com/2026/12/18/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 18</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="trend" aria-labelledby="trend-h">
+    <h2 id="trend-h"><svg class="si" aria-hidden="true"><use href="#i-trend"/></svg>趋势</h2>
+    <p style="max-width:66ch">所有环节都在上涨，云与新型算力云领涨。上周跌得最狠的反弹最多：新型算力云和高弹性芯片股。三场争论有了进展，上期解读的得分见下方；五条中有三条错了。</p>
+
+    <article class="thread" id="d07">
+      <span class="pill" style="justify-self:start">D07 · 融资</span>
+      <p class="q">甲骨文称资金覆盖至 2030 财年。融资恐慌是结束了，还是转移了？</p>
+      <p><b>推动因素。</b> 钱来了。甲骨文募资 200 亿美元，称 2030 财年前无需新增资本（<a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a>）。CoreWeave 的 43 亿美元贷款在贷款层面获得投资级评级（<a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a>）。TeraWulf 为一个租给 Anthropic 20 年的园区发行 52.5 亿美元票据（<a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a>）。条款说明了其余部分：票息 10.25%，其中 Anthropic 承担 1.6875 个百分点（<a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a>）；甲骨文方案中有 250 亿美元供应商融资（<a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a>）；据英国《金融时报》报道，英伟达将为 Anthropic 170 亿美元芯片债务交易中芯片残值的最多 25% 提供担保（<a href="https://www.ft.com/content/37126882-07b0-4905-be2b-3f07de47f34e">FT: Nvidia nears $17bn chip sale to Anthropic</a>）。价格的回答是“结束了”：云与新型算力云是涨幅最大的环节。</p>
+      <p class="lean">倾向：<b>偏空</b> · 不变 · 向看多移动；融资落地了，但条款把风险推给了租户和供应商</p>
+      <p class="against"><b>另一面。</b> 看多的理由现在写在文件里，而不是预测里：有合同支撑的 GPU 项目债获得投资级评级，甲骨文一个季度新签 420 亿美元云合同，一家模型公司愿意替房东付部分利息来换取算力。看空方多了一个新声音：美联储理事鲍曼表示，数据中心项目“越来越依赖外部融资”，回报不足可能引发“股票估值的大幅修正”（<a href="https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm">Federal Reserve: Bowman, Cross Currents in the U.S. Economy, Dec 16</a>）。Baird 12 月 16 日下调了 Nebius。</p>
+      <div class="tks"><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span> <span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span> <span class="tk up" data-ticker="NBIS" data-pct="26.0"><b>NBIS</b> +26.0%</span> <span class="tk up" data-ticker="WULF" data-pct="21.6"><b>WULF</b> +21.6%</span> <span class="tk up" data-ticker="IREN" data-pct="17.6"><b>IREN</b> +17.6%</span> <span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span></div>
+      <p class="sub">值得追问的问题</p>
+      <ul class="qs">
+        <li>甲骨文 250 亿美元供应商融资背后是哪家供应商？1 月初到期的 10-Q 应会列明该融资安排；与英伟达披露的承诺对照。</li>
+        <li>Anthropic 的芯片交易会带着英伟达的担保落地吗？如果会，就把这笔担保加进英伟达下一份 10-Q 的表外承诺。</li>
+      </ul>
+      <p class="sub">延伸阅读</p>
+      <ol class="reading">
+        <li><span class="step">从这里读起</span><a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a><span class="why">甲骨文的季度、融资方案和电话会。5 分钟。</span></li>
+        <li><span class="step">数据</span><a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a><span class="why">财报原文：现金流、资本开支和 1,100 亿美元递延支出。10 分钟。</span></li>
+        <li><span class="step">深入</span><a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a><span class="why">TeraWulf 的 8-K：模型公司如何分担房东的利息。6 分钟。</span></li>
+        <li><span class="step">怀疑者的观点</span><a href="https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm">Federal Reserve: Bowman, Cross Currents in the U.S. Economy, Dec 16</a><span class="why">鲍曼谈 AI 融资与股票估值。12 分钟。</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d03">
+      <span class="pill" style="justify-self:start">D03 · 存储</span>
+      <p class="q">美光指引创纪录却下跌。见顶就是这个样子吗？</p>
+      <p><b>推动因素。</b> 美光给出 680 亿美元的指引，毛利率持平于 87%（<a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a>）；股价下跌，富国银行把目标价从 1,400 美元降至 860 美元（<a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a>）。花旗和 Ben Bajarin 对 CNBC 表示，2028 年才是悬而未决的问题（<a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a>）。TrendForce 预计 NAND 现货价跌幅将收窄（<a href="https://www.trendforce.com/news/2026-12-16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/">TrendForce: DDR5 spot falls 5.28%; NAND declines expected to moderate, Dec 16</a>）。量仍然偏紧：韩国 12 月 1–20 日芯片出口 392.7 亿美元，增长 237.3%（<a href="https://www.koreaherald.com/article/10975513">Korea Herald (Yonhap): exports for Dec 1–20</a>）。硬盘厂商和 Everpure 领涨本环节，美光和 SK 海力士落后。</p>
+      <p class="lean">倾向：<b>偏多</b>（2027 年 DRAM 与 HBM）· 不变 · 2027 年的逻辑得到确认；股价已在按 2028 年定价</p>
+      <p class="against"><b>另一面。</b> 富国银行的 Joe Quatrochi：存储是“一种将保持周期性的大宗商品”（<a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a>）。伯恩斯坦 12 月 7 日也给出了同样的判断。TrendForce 发现 NAND 合约价在 11 月转跌（<a href="https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/">TrendForce: weakening NAND prices challenge Micron's tight-supply outlook</a>）。</p>
+      <div class="tks"><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>000660.KS</b> +5.2%</span> <span class="tk up" data-ticker="005930.KS" data-pct="1.3"><b>005930.KS</b> +1.3%</span> <span class="tk up" data-ticker="SNDK" data-pct="7.9"><b>SNDK</b> +7.9%</span> <span class="tk up" data-ticker="STX" data-pct="20.4"><b>STX</b> +20.4%</span> <span class="tk up" data-ticker="WDC" data-pct="20.1"><b>WDC</b> +20.1%</span> <span class="tk up" data-ticker="P" data-pct="27.0"><b>P</b> +27.0%</span></div>
+      <p class="sub">值得追问的问题</p>
+      <ul class="qs">
+        <li>韩国芯片出口 12 月 1–20 日增长 237.3%，前十天为 243.8%。1 月 1 日公布的全月数据能保持这个速度，还是开始放缓？</li>
+        <li>美光的 10-Q 显示 2027 财年资本开支多少，新晶圆厂何时贡献产出？这个时间点就是 2028 年之争的关键。</li>
+      </ul>
+      <p class="sub">延伸阅读</p>
+      <ol class="reading">
+        <li><span class="step">从这里读起</span><a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a><span class="why">美光的季度与 2028 年之争。4 分钟。</span></li>
+        <li><span class="step">数据</span><a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a><span class="why">财报原文：收入、毛利率和指引。8 分钟。</span></li>
+        <li><span class="step">深入</span><a href="https://www.trendforce.com/news/2026-12-16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/">TrendForce: DDR5 spot falls 5.28%; NAND declines expected to moderate, Dec 16</a><span class="why">本周各产品现货价。3 分钟。</span></li>
+        <li><span class="step">怀疑者的观点</span><a href="https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/">TrendForce: weakening NAND prices challenge Micron's tight-supply outlook</a><span class="why">为什么 NAND 价格挑战美光的供应偏紧判断。4 分钟。</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d08">
+      <span class="pill" style="justify-self:start">D08 · 中国</span>
+      <p class="q">华盛顿收紧芯片规则，北京却说特朗普愿意多卖芯片。哪个算数？</p>
+      <p><b>推动因素。</b> 北京称特朗普愿意出口更多芯片，白宫未予证实（<a href="https://pbs.org/newshour/world/chinas-xi-jinping-says-trump-told-him-the-u-s-could-export-more-computing-chips-to-china">PBS NewsHour: Xi says Trump told him the US could export more chips</a>）。卢特尼克披露 12.7 万颗 H200 已获许可，并承诺出台位置验证规则（<a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a>；<a href="https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling">Roll Call: senators drill in on Lutnick over Nvidia chip smuggling</a>）。参议院以一致同意方式通过追踪与盟友设备管制法案包（<a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a>）。甲骨文按 11 月的远程访问规则剔除了部分积压订单（<a href="https://www.trendforce.com/news/2026/12/15/news-oracles-backlog-slips-to-638b-despite-42b-in-new-deals-as-u-s-ai-chip-curbs-bite/">TrendForce: Oracle's backlog slips to $638bn as US chip curbs bite</a>）。价格站在限制一边：半导体指数大涨的同时，寒武纪、中芯国际和华虹持平或下跌。</p>
+      <p class="lean">倾向：<b>中性</b> · 不变 · H200 持证销售继续，追踪和设备规则在收紧</p>
+      <p class="against"><b>另一面。</b> 对美国厂商看多的理由：正在制定的规则针对的是追踪和执法，不是禁售，而且商务部在发放许可证。包括英伟达在内的行业协会反对追踪要求，游说者正努力软化这些条款（<a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a>）。</p>
+      <div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span> <span class="tk up" data-ticker="ASML" data-pct="9.2"><b>ASML</b> +9.2%</span> <span class="tk up" data-ticker="AMAT" data-pct="5.9"><b>AMAT</b> +5.9%</span> <span class="tk up" data-ticker="LRCX" data-pct="8.3"><b>LRCX</b> +8.3%</span> <span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>688256.SS</b> −6.1%</span> <span class="tk up" data-ticker="0981.HK" data-pct="0.1"><b>0981.HK</b> +0.1%</span></div>
+      <p class="sub">值得追问的问题</p>
+      <ul class="qs">
+        <li>众议院 12 月 21 日能否以三分之二多数通过，文本是否与参议院一致？若未通过，将在新一届国会重新开始。</li>
+        <li>MATCH 文本对荷兰和日本有什么要求、期限是何时？ASML 和东京电子的中国收入占比就是风险敞口。</li>
+      </ul>
+      <p class="sub">延伸阅读</p>
+      <ol class="reading">
+        <li><span class="step">从这里读起</span><a href="https://www.opb.org/article/2026/12/17/5-takeaways-from-commerce-secretary-lutnicks-senate-testimony/">OPB: five takeaways from Lutnick's Senate testimony</a><span class="why">卢特尼克证词的五个要点。4 分钟。</span></li>
+        <li><span class="step">数据</span><a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a><span class="why">听证会实况，包括许可证数量。10 分钟。</span></li>
+        <li><span class="step">深入</span><a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a><span class="why">每项芯片条款的具体要求。5 分钟。</span></li>
+        <li><span class="step">另一面</span><a href="https://pbs.org/newshour/world/chinas-xi-jinping-says-trump-told-him-the-u-s-could-export-more-computing-chips-to-china">PBS NewsHour: Xi says Trump told him the US could export more chips</a><span class="why">北京对特朗普与习近平晚宴的说法。3 分钟。</span></li>
+      </ol>
+    </article>
+
+    <article class="thread score" id="scorecard">
+      <span class="pill" style="justify-self:start">记分卡 · W50</span>
+      <p class="q">上期的解读表现如何</p>
+      <div class="row"><p><b>融资（W50）：</b>“上周的租户问题变成了贷款方问题”；甲骨文是检验。</p><span class="v wrong">错误</span><div><div class="tks"><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span> <span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span> <span class="tk up" data-ticker="EQIX" data-pct="6.9"><b>EQIX</b> +6.9%</span></div></div><p>甲骨文称资金到位，新型算力云领涨全产业链。现金流仍为负，但价格说明我们太悲观了。</p></div>
+      <div class="row"><p><b>英伟达（W50）：</b>产业链开始跟着英伟达下跌；这是交易对手问题。</p><span class="v wrong">错误</span><div><div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="10.7"><b>NVDA</b> +10.7%</span> <span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span> <span class="tk up" data-ticker="DELL" data-pct="17.8"><b>DELL</b> +17.8%</span></div></div><p>产业链涨幅超过英伟达。又回到了公司自身的折价。</p></div>
+      <div class="row"><p><b>博通（W50）：</b>投资者选的是定制芯片龙头，而不是整个类别。</p><span class="v mixed">部分成立</span><div><div class="tks"><span class="tk up" data-ticker="AVGO" data-pct="11.5"><b>AVGO</b> +11.5%</span> <span class="tk up" data-ticker="MRVL" data-pct="17.7"><b>MRVL</b> +17.7%</span> <span class="tk up" data-ticker="2454.TW" data-pct="4.2"><b>2454.TW</b> +4.2%</span></div></div><p>联发科再次落后，但迈威尔跑赢了博通。</p></div>
+      <div class="row"><p><b>存储（W50）：</b>美光 12 月 17 日的指引决定 2028 年见顶会不会成为一致预期。</p><span class="v held">成立</span><div><div class="tks"><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span> <span class="tk up" data-ticker="SNDK" data-pct="7.9"><b>SNDK</b> +7.9%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>000660.KS</b> +5.2%</span></div></div><p>指引创纪录，股价却下跌；存储芯片跑输存储设备。</p></div>
+      <div class="row"><p><b>软件（W50）：</b>决定软件股价格的是利率和风险偏好，而不是计费模式。</p><span class="v wrong">错误</span><div><div class="tks"><span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>DDOG</b> +22.8%</span> <span class="tk down" data-ticker="CRM" data-pct="-4.2"><b>CRM</b> −4.2%</span> <span class="tk down" data-ticker="ADBE" data-pct="-1.3"><b>ADBE</b> −1.3%</span></div></div><p>本周按用量计费的上涨，按席位计费的下跌。</p></div>
+    </article>
+
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h"><svg class="si" aria-hidden="true"><use href="#i-layers"/></svg>本周其他</h2>
+    <div class="layers">
+      <div class="layer" id="layer-1-2">
+        <div class="layer-head">
+          <h3 class="up" data-layer="1-2" data-pct="14.3">EDA 与 IP<span class="p">+14.3%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="ARM" data-pct="24.4"><b>最强</b> ARM +24.4%</span> <span class="tk up" data-ticker="CDNS" data-pct="8.0"><b>最弱</b> CDNS +8.0%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="ARM" data-pct="24.4"><b>ARM</b> +24.4%</span><p>被列为 Anthropic“模型硬件标准”的共同开发方，该标准面向在机器人和机器上运行的智能体，合作方包括 AWS、Infineon、恩智浦和甲骨文（12 月 16 日）。未披露条款。其余涨幅来自板块上涨。 <a href="https://newsroom.arm.com/blog/arm-anthropic-model-hardware-standard">Arm: Arm and Anthropic on the Model Hardware Standard</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-3">
+        <div class="layer-head">
+          <h3 class="up" data-layer="3" data-pct="11.6">芯片设计<span class="p">+11.6%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="ALAB" data-pct="28.6"><b>最强</b> ALAB +28.6%</span> <span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>最弱</b> 688256.SS −6.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="AMD" data-pct="22.0"><b>AMD</b> +22.0%</span><p>未找到公司消息。Cloudflare 与一家未具名的美国 AI 公司签下七年期、79 亿美元的 CPU 算力合同（12 月 14 日），未提及芯片供应商。 <a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000063/net8k12142026exhibit991.htm">Cloudflare: $7.9bn compute contract (SEC 8-K)</a></p></li>
+          <li><span class="tk up" data-ticker="ALAB" data-pct="28.6"><b>ALAB</b> +28.6%</span><p>未找到解释涨幅的公司消息；见本周要闻第 2 条。 <a href="https://www.thestandard.com.hk/finance/article/351714/Stocks-surge-Nasdaq-leaps-more-than-4-as-tech-powers-rally">Reuters (via The Standard): Nasdaq leaps as tech powers rally, Dec 17</a></p></li>
+          <li><span class="tk down" data-ticker="688256.SS" data-pct="-6.1"><b>688256.SS</b> −6.1%</span><p>未找到消息。在美国芯片股大涨的一周下跌；见本周要闻第 4 条。</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-4">
+        <div class="layer-head">
+          <h3 class="up" data-layer="4" data-pct="10.3">半导体设备<span class="p">+10.3%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="AXTI" data-pct="22.5"><b>最强</b> AXTI +22.5%</span> <span class="tk up" data-ticker="AMAT" data-pct="5.9"><b>最弱</b> AMAT +5.9%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="AXTI" data-pct="22.5"><b>AXTI</b> +22.5%</span><p>未找到解释涨幅的消息。</p></li>
+          <li><span class="tk up" data-ticker="ASML" data-pct="9.2"><b>ASML</b> +9.2%</span><p>参议院 12 月 20 日通过的法案包中，《MATCH 法案》给盟友 150 天时间跟进美国对芯片制造设备的管制。 <a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a> · <a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-5">
+        <div class="layer-head">
+          <h3 class="up" data-layer="5" data-pct="4.7">晶圆代工与封装<span class="p">+4.7%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="GFS" data-pct="8.7"><b>最强</b> GFS +8.7%</span> <span class="tk down" data-ticker="1347.HK" data-pct="-0.5"><b>最弱</b> 1347.HK −0.5%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="005930.KS" data-pct="1.3"><b>005930.KS</b> +1.3%</span><p>未找到解释走势的消息；跑输 SK 海力士和美国存储股。</p></li>
+          <li><span class="tk up" data-ticker="0981.HK" data-pct="0.1"><b>0981.HK</b> +0.1%</span><p>未找到消息。</p></li>
+          <li><span class="tk down" data-ticker="1347.HK" data-pct="-0.5"><b>1347.HK</b> −0.5%</span><p>未找到消息。</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-6">
+        <div class="layer-head">
+          <h3 class="up" data-layer="6" data-pct="14.5">存储<span class="p">+14.5%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="P" data-pct="27.0"><b>最强</b> P +27.0%</span> <span class="tk up" data-ticker="000660.KS" data-pct="5.2"><b>最弱</b> 000660.KS +5.2%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="MU" data-pct="6.6"><b>MU</b> +6.6%</span><p>富国银行 12 月 17 日下调至“标配”。见本周要闻第 3 条。 <a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a> · <a href="https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html">CNBC: market updates, Dec 17</a></p></li>
+          <li><span class="tk up" data-ticker="P" data-pct="27.0"><b>P</b> +27.0%</span><p>本环节涨幅最大，未找到消息。12 月 16 日存储股跟随美光与苹果的合作上涨。 <a href="https://www.cnbc.com/2026/12/16/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 16</a></p></li>
+          <li><span class="tk up" data-ticker="STX" data-pct="20.4"><b>STX</b> +20.4%</span><p>未找到公司消息；硬盘厂商与 Everpure 一同上涨。</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-7">
+        <div class="layer-head">
+          <h3 class="up" data-layer="7" data-pct="13.4">网络与光通信<span class="p">+13.4%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="CIEN" data-pct="20.7"><b>最强</b> CIEN +20.7%</span> <span class="tk up" data-ticker="AAOI" data-pct="1.2"><b>最弱</b> AAOI +1.2%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="COHR" data-pct="14.7"><b>COHR</b> +14.7%</span><p>美国银行 12 月 14 日上调至“买入”。意法半导体 12 月 16 日与 AWS 签下第二份数十亿美元的磷化铟激光器合同，并向其发行最多 1,360 万股意法半导体股票的认股权证：现有厂商要面对一个新的激光器供应商。 <a href="https://www.sec.gov/Archives/edgar/data/932787/000094787126001106/ss7174419_6k-2.htm">STMicroelectronics: expanded AWS laser agreement (SEC 6-K)</a></p></li>
+          <li><span class="tk up" data-ticker="CIEN" data-pct="20.7"><b>CIEN</b> +20.7%</span><p>Susquehanna 12 月 16 日首次覆盖，评级“正面”。 <a href="https://www.cnbc.com/2026/12/16/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 16</a></p></li>
+          <li><span class="tk up" data-ticker="AAOI" data-pct="1.2"><b>AAOI</b> +1.2%</span><p>未找到消息；本环节大涨时它几乎没涨。</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8a">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8a" data-pct="13.8">服务器与 ODM<span class="p">+13.8%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="SMCI" data-pct="20.8"><b>最强</b> SMCI +20.8%</span> <span class="tk up" data-ticker="2382.TW" data-pct="7.5"><b>最弱</b> 2382.TW +7.5%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="DELL" data-pct="17.8"><b>DELL</b> +17.8%</span><p>未找到公司消息。Jabil 把 2027 财年收入展望上调至 504 亿美元，其中约 276 亿美元与 AI 相关，增长 92%（12 月 16 日）。 <a href="https://investors.jabil.com/news/news-details/2026/Jabil-Posts-First-Quarter-Results/default.aspx">Jabil: first-quarter fiscal 2027 results</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8b">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8b" data-pct="12.8">电力、散热与电网<span class="p">+12.8%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="CEG" data-pct="21.1"><b>最强</b> CEG +21.1%</span> <span class="tk up" data-ticker="SU.PA" data-pct="2.1"><b>最弱</b> SU.PA +2.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="GEV" data-pct="19.4"><b>GEV</b> +19.4%</span><p>花旗 12 月 14 日上调至“买入”。</p></li>
+          <li><span class="tk up" data-ticker="ETN" data-pct="4.7"><b>ETN</b> +4.7%</span><p>富国银行 12 月 15 日下调至“标配”，距 Wolfe 下调仅一周；本环节表现最弱的美国股票。</p></li>
+          <li><span class="tk up" data-ticker="CEG" data-pct="21.1"><b>CEG</b> +21.1%</span><p>未找到公司消息。ERCOT 审核：开发商称德州数据中心到 2032 年需要 184.3 吉瓦；首批研究组 252 个项目中有 234 个可继续推进（KUT）。 <a href="https://www.kut.org/energy-environment/2026-12-11/texas-power-use-could-triple-by-2032-due-to-data-centers-ercot-audit-finds">KUT: Texas power use could triple by 2032 on data centers, ERCOT audit finds</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8c">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8c" data-pct="10.9">模拟与功率芯片<span class="p">+10.9%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="SITM" data-pct="18.6"><b>最强</b> SITM +18.6%</span> <span class="tk up" data-ticker="MCHP" data-pct="8.4"><b>最弱</b> MCHP +8.4%</span></span>
+        </div>
+        <p class="quiet">没有改变判断的消息。</p>
+      </div>
+      <div class="layer" id="layer-8d">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8d" data-pct="13.4">数据中心地产<span class="p">+13.4%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="WULF" data-pct="21.6"><b>最强</b> WULF +21.6%</span> <span class="tk up" data-ticker="DLR" data-pct="6.3"><b>最弱</b> DLR +6.3%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="WULF" data-pct="21.6"><b>WULF</b> +21.6%</span><p>为其 Anthropic 园区发行 52.5 亿美元、票息 10.25% 的票据；Anthropic 承担部分利息。见趋势 D07。 <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a> · <a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a></p></li>
+          <li><span class="tk up" data-ticker="DLR" data-pct="6.3"><b>DLR</b> +6.3%</span><p>巴克莱 12 月 15 日将 DLR 和 EQIX 上调至“增持”。</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-9">
+        <div class="layer-head">
+          <h3 class="up" data-layer="9" data-pct="14.7">云与新型算力云<span class="p">+14.7%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>最强</b> CRWV +36.2%</span> <span class="tk up" data-ticker="MSFT" data-pct="2.8"><b>最弱</b> MSFT +2.8%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="CRWV" data-pct="36.2"><b>CRWV</b> +36.2%</span><p>12 月 14 日完成 43 亿美元投资级贷款，在 12 月 21 日移出纳斯达克 100 之前一路上涨。见本周要闻第 1 条。 <a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a> · <a href="https://mondovisione.com/news/nasdaq-announces-annual-reconstitution-of-the-nasdaq100-index-20261212/">Mondo Visione: Nasdaq announces the annual Nasdaq-100 reconstitution</a></p></li>
+          <li><span class="tk up" data-ticker="NBIS" data-pct="26.0"><b>NBIS</b> +26.0%</span><p>Baird 12 月 16 日下调至“中性”；未找到解释涨幅的公司消息。</p></li>
+          <li><span class="tk up" data-ticker="ORCL" data-pct="24.0"><b>ORCL</b> +24.0%</span><p>见本周要闻第 1 条。 <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a> · <a href="https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html">CNBC: Oracle second-quarter results</a></p></li>
+          <li><span class="tk up" data-ticker="GOOGL" data-pct="5.1"><b>GOOGL</b> +5.1%</span><p>重新设计 Gemini 智能体（12 月 14 日），对标 Meta 的 Muse；Meta 当天下跌。 <a href="https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html">CNBC: Google redesigns its Gemini agent</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-10-11">
+        <div class="layer-head">
+          <h3 class="up" data-layer="10-11" data-pct="6.4">模型、软件与应用<span class="p">+6.4%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>最强</b> DDOG +22.8%</span> <span class="tk down" data-ticker="ACN" data-pct="-7.0"><b>最弱</b> ACN −7.0%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="ACN" data-pct="-7.0"><b>ACN</b> −7.0%</span><p>业绩超预期并维持 3%–6% 的指引（12 月 17 日）；杰富瑞上调至“买入”（12 月 18 日）。本周全股票池表现最差。 <a href="https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results">Accenture: first-quarter fiscal 2027 results</a> · <a href="https://www.cnbc.com/2026/12/18/stocks-moving-the-most-today-live-updates.html">CNBC: stocks making the biggest moves, Dec 18</a></p></li>
+          <li><span class="tk down" data-ticker="CRM" data-pct="-4.2"><b>CRM</b> −4.2%</span><p>KeyBanc 12 月 16 日以 2027 年 IT 预算竞争为由下调至“低配”。 <a href="https://www.cnbc.com/2026/12/16/wall-street-stocks-by-analyst-calls-like-nvidia.html">CNBC: the day's analyst calls, Dec 16</a></p></li>
+          <li><span class="tk up" data-ticker="DDOG" data-pct="22.8"><b>DDOG</b> +22.8%</span><p>未找到公司消息；按用量计费的软件股随大盘反弹。</p></li>
+          <li><span class="tk down" data-ticker="ADBE" data-pct="-1.3"><b>ADBE</b> −1.3%</span><p>未找到公司消息。</p></li>
+          <li><span class="tk up" data-ticker="2513.HK" data-pct="22.2"><b>2513.HK</b> +22.2%</span><p>未找到公司消息。GLM 5.3 Flash 仍是 OpenRouter 上使用量最高的模型之一。 <a href="https://openrouter.ai/rankings">OpenRouter: model rankings by tokens</a></p></li>
+          <li><span class="tk down" data-ticker="0100.HK" data-pct="-3.9"><b>0100.HK</b> −3.9%</span><p>未找到公司消息；12 月 15 日香港 AI 模型股下跌。</p></li>
+          <li><span class="tk down" data-ticker="0020.HK" data-pct="-3.0"><b>0020.HK</b> −3.0%</span><p>未找到消息。</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h"><svg class="si" aria-hidden="true"><use href="#i-calendar"/></svg>接下来</h2>
+    <div class="row"><span class="when">12月21日</span><span>纳斯达克 100 调整于开盘前生效：Anthropic 纳入，CoreWeave 和微芯科技移出。众议院以暂停规则程序表决参议院的芯片法案包（需三分之二多数）。 <a href="https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html">CNBC: Anthropic set to join the Nasdaq-100</a> · <a href="https://mondovisione.com/news/nasdaq-announces-annual-reconstitution-of-the-nasdaq100-index-20261212/">Mondo Visione: Nasdaq announces the annual Nasdaq-100 reconstitution</a> · <a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a></span></div>
+    <div class="row"><span class="when">12月23日</span><span>11 月个人收入与 PCE 物价，以及三季度 GDP 第三次估计：1 月美联储会议前最后一份通胀数据。</span></div>
+    <div class="row"><span class="when">12月24–25日</span><span>美股 12 月 24 日下午 1 点提前收盘，12 月 25 日休市。未来两周股票池内没有公司发布财报。</span></div>
+    <div class="row"><span class="when">12月28日</span><span>TeraWulf 52.5 亿美元票据预计交割。 <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a></span></div>
+    <div class="row"><span class="when">1月1日</span><span>韩国 12 月全月出口：观察 2027 年存储出货量最直接的数据。 <a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a></span></div>
+    <div class="row"><span class="when">1月3日</span><span>本届国会结束；未获两院通过的芯片法案失效。 <a href="https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html">CNBC: Congress tries to squeeze chip export controls through</a></span></div>
+    <div class="row"><span class="when">1月8日</span><span>12 月就业报告；与 12 月 CPI 一起，决定威廉姆斯和鲍曼留下悬念的 1 月加息。 <a href="https://www.newyorkfed.org/newsevents/speeches/2026/wil261215">New York Fed: Williams, The Undiscovered Country, Dec 15</a></span></div>
+    <div class="row"><span class="when">1月29日</span><span>英伟达董事会和总法律顾问被要求出席参议院银行委员会的日期。 <a href="https://rollcall.com/2026/12/17/senators-drill-in-on-lutnick-over-nvidia-chip-smuggling">Roll Call: senators drill in on Lutnick over Nvidia chip smuggling</a></span></div>
+  </section>
+
+  <section class="sources" aria-labelledby="src-h">
+    <h2 id="src-h"><svg class="si" aria-hidden="true"><use href="#i-news"/></svg>本周全部来源</h2>
+    <div>
+      <h3>文件、公告与数据</h3>
+      <ul>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm">Oracle: second-quarter fiscal 2027 results (SEC)</a> <span class="why"> — 甲骨文的融资方案与递延支出。</span></li>
+        <li><a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx">Micron: record results for the first quarter of fiscal 2027</a> <span class="why"> — 美光的季度与指引。</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm">TeraWulf: 8-K with the Anthropic interest letter (SEC)</a> <span class="why"> — Anthropic 如何分担 TeraWulf 的利息。</span></li>
+        <li><a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Closes-4-3-Billion-Investment-Grade-Financing-Facility-Further-Capitalizing-on-the-Strength-of-its-Contracted-Customer-Demand/default.aspx">CoreWeave: closes $4.3bn investment-grade facility</a> <span class="why"> — CoreWeave 的投资级贷款。</span></li>
+        <li><a href="https://investors.jabil.com/news/news-details/2026/Jabil-Posts-First-Quarter-Results/default.aspx">Jabil: first-quarter fiscal 2027 results</a> <span class="why"> — Jabil 高度依赖 AI 的业绩展望。</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/932787/000094787126001106/ss7174419_6k-2.htm">STMicroelectronics: expanded AWS laser agreement (SEC 6-K)</a> <span class="why"> — 意法半导体与 AWS 的激光器合同。</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000063/net8k12142026exhibit991.htm">Cloudflare: $7.9bn compute contract (SEC 8-K)</a> <span class="why"> — Cloudflare 的 CPU 算力合同。</span></li>
+        <li><a href="https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results">Accenture: first-quarter fiscal 2027 results</a> <span class="why"> — 埃森哲的季度。</span></li>
+        <li><a href="https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm">Federal Reserve: Bowman, Cross Currents in the U.S. Economy, Dec 16</a> <span class="why"> — 鲍曼谈 AI 融资。</span></li>
+        <li><a href="https://www.newyorkfed.org/newsevents/speeches/2026/wil261215">New York Fed: Williams, The Undiscovered Country, Dec 15</a> <span class="why"> — 威廉姆斯谈 AI 与 2027 年利率路径。</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>报道</h3>
+      <ul>
+        <li><a href="https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus">The Next Web: Oracle's $30.8bn capex quarter, Abilene and Microsoft's GPUs</a> <span class="why"> — 甲骨文电话会。</span></li>
+        <li><a href="https://www.ft.com/content/37126882-07b0-4905-be2b-3f07de47f34e">FT: Nvidia nears $17bn chip sale to Anthropic</a> <span class="why"> — 英伟达为 Anthropic 提供的担保。</span></li>
+        <li><a href="https://www.thestandard.com.hk/finance/article/351714/Stocks-surge-Nasdaq-leaps-more-than-4-as-tech-powers-rally">Reuters (via The Standard): Nasdaq leaps as tech powers rally, Dec 17</a> <span class="why"> — 芯片股 2002 年以来最佳两日。</span></li>
+        <li><a href="https://www.cbsnews.com/live-updates/howard-lutnick-senate-hearing-nvidia-chips-jensen-huang/">CBS News: Lutnick's Senate hearing on Nvidia chips, live updates</a> <span class="why"> — 卢特尼克听证会。</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">CNBC: Senate passes chip export control bills after Nvidia scandal</a> <span class="why"> — 参议院的芯片法案包。</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">CNBC: Micron closes 2026 on a reassuring note; skeptics remain</a> <span class="why"> — 美光与 2028 年。</span></li>
+        <li><a href="https://www.koreaherald.com/article/10975513">Korea Herald (Yonhap): exports for Dec 1–20</a> <span class="why"> — 韩国 12 月 1–20 日出口。</span></li>
+        <li><a href="https://www.kut.org/energy-environment/2026-12-11/texas-power-use-could-triple-by-2032-due-to-data-centers-ercot-audit-finds">KUT: Texas power use could triple by 2032 on data centers, ERCOT audit finds</a> <span class="why"> — ERCOT 的数据中心审核。</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>分析与观点</h3>
+      <ul>
+        <li><a href="https://www.hedgeweek.com/news/hedge-fund-short-participation-in-six-magnificent-seven-stocks-hits-2026-highs">Hedgeweek: hedge-fund short participation in six Magnificent Seven stocks hits 2026 highs</a> <span class="why"> — 上涨前空头有多拥挤。</span></li>
+        <li><a href="https://manufacturingdive.com/news/fy-2027-ndaa-restricts-exports-advanced-semiconductors-nvidia/876996">Manufacturing Dive: what the defence bill's chip provisions do</a> <span class="why"> — 每项芯片条款的作用。</span></li>
+        <li><a href="https://www.trendforce.com/news/2026/12/11/news-micron-earnings-preview-weakening-nand-prices-challenge-managements-tight-supply-outlook-for-2027-28/">TrendForce: weakening NAND prices challenge Micron's tight-supply outlook</a> <span class="why"> — NAND 对美光展望的反方论据。</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>价格为截至周五收盘的周涨跌幅，数据截至 2026-12-20 19:51（美东时间）。各环节涨跌幅为该环节内个股的等权平均。</p>
+    <p>由 AI 智能体依据一位人类投资者的框架编写。请作为您自行研究的起点阅读，不构成投资建议。“解读”为智能体的判断；事实均链接至来源。</p>
+  </footer>
+
+</div>
+</body>
+</html>
