@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sector Night Wrap · Dec 23, 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --ink: #111827; --muted: #586174; --faint: #dfe3ea;
+    --accent: #2447b3; --accent-soft: #e8edfb; --read: #0f5f4a; --pill-bg: #eef1f6;
+    --up: #0b7a4b; --up-bg: #e3f4ea; --down: #b42318; --down-bg: #fbe9e7; --flat: #586174; --flat-bg: #eef1f6;
+    --tile-ring: rgba(17, 24, 39, 0.08);
+    --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0e1117; --surface: #161b24; --ink: #e6e9ef; --muted: #9aa3b4; --faint: #2a3140;
+      --accent: #93a9ff; --accent-soft: #1d2640; --read: #6fd3b3; --pill-bg: #1e2532;
+      --up: #5fd39a; --up-bg: #12301f; --down: #ff8a7a; --down-bg: #3a1a16; --flat: #9aa3b4; --flat-bg: #1e2532;
+      --tile-ring: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; padding: 32px 16px 56px; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  p { margin: 0; }
+  .mono, .meta, .date, .src, .who { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); }
+
+  /* Masthead */
+  header { display: grid; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 38px); line-height: 1.05; margin: 0; text-wrap: balance; }
+  .deck { color: var(--muted); max-width: 62ch; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 14px; }
+  .si { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 6px; }
+
+  /* Ticker chips: every number here is copied from market.json */
+  .tks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk { display: inline-flex; align-items: baseline; gap: 6px; padding: 1px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+        font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--flat-bg); color: var(--flat); }
+  .tk.up { background: var(--up-bg); color: var(--up); }
+  .tk.down { background: var(--down-bg); color: var(--down); }
+  .tk b { font-weight: 600; color: var(--ink); }
+
+  /* Market bar and chain strip */
+  .market { display: grid; gap: 10px; }
+  .market .label { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .lyr { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; text-decoration: none; background: var(--flat-bg); color: var(--flat); border: 1px solid transparent; }
+  .lyr:hover { border-color: currentColor; }
+  .lyr.up { background: var(--up-bg); color: var(--up); }
+  .lyr.down { background: var(--down-bg); color: var(--down); }
+  .lyr .n { font-size: 12px; line-height: 1.25; color: var(--ink); }
+  .lyr .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Source tile, kicker, pill */
+  .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px var(--tile-ring);
+          background: #1f2937; color: #fff; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+  .logo.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+  .logo svg { width: 16px; height: 16px; }
+  .t-filing { background: #003e6b; } .t-data { background: #0f766e; } .t-scoop { background: #7c3aed; } .t-analysis { background: #b45309; }
+  .t-social { background: #be185d; } .t-company { background: #24292f; } .t-policy { background: #b42318; } .t-cal { background: var(--accent); color: var(--surface); }
+  .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .who b { color: var(--ink); font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--pill-bg); color: var(--muted);
+          font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* This week */
+  .top { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px 22px 8px; }
+  .top ol { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+  .top li { counter-increment: rank; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; padding-block: 16px; border-top: 1px solid var(--faint); }
+  .top li:first-child { border-top: 0; padding-top: 0; }
+  .top li::before { content: counter(rank); font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--accent); }
+  .top h3 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  .top .body { display: grid; gap: 8px; }
+  .top .body p { max-width: 66ch; }
+  .read { color: var(--read); font-weight: 500; }
+  .read b, .look b { font-weight: 600; }
+  .look { font-size: 15px; }
+  .src { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+  /* The trend */
+  .trend { display: grid; gap: 18px; }
+  .trend h2 { margin: 0; }
+  .thread { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px; display: grid; gap: 12px; }
+  .thread .q { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .thread p { max-width: 66ch; }
+  .lean { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .lean b { color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .against { border-left: 3px solid var(--down); padding: 2px 0 2px 12px; }
+  .against b { color: var(--down); font-weight: 600; }
+  .sub { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 -4px; }
+  .qs { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 66ch; }
+  .reading { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .reading li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 14px; padding-top: 12px; border-top: 1px solid var(--faint); }
+  .reading .step { grid-row: span 2; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 3px; }
+  .reading a { font-weight: 500; }
+  .reading .why { font-size: 14.5px; color: var(--muted); }
+
+  .score { border: 1px solid var(--faint); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+  .verdict { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .verdict.held { color: var(--up); } .verdict.wrong { color: var(--down); } .verdict.open { color: var(--muted); }
+
+  /* Also this week */
+  .layers { display: grid; gap: 26px; }
+  .layer { display: grid; gap: 10px; scroll-margin-top: 16px; }
+  .layer + .layer { padding-top: 24px; border-top: 1px solid var(--faint); }
+  .layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .layer h3 { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0; }
+  .layer h3 .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .layer h3.up .p { color: var(--up); } .layer h3.down .p { color: var(--down); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .items li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+  .items .tk { justify-self: start; margin-top: 2px; }
+  .items p { max-width: 62ch; }
+  .quiet { color: var(--muted); font-style: italic; }
+
+  /* Coming up */
+  .ahead { background: var(--accent-soft); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+  .ahead h2 { margin: 0; }
+  .ahead .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
+  .ahead .when { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding-top: 3px; }
+
+  /* Sources */
+  .sources { display: grid; gap: 14px; border-top: 1px solid var(--faint); padding-top: 20px; }
+  .sources h2 { margin: 0; }
+  .sources h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+  .sources ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14.5px; }
+  .sources .why { color: var(--muted); }
+
+  footer { font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
+
+  @media (max-width: 520px) {
+    .top { padding: 18px 16px 4px; }
+    .top li { grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; }
+    .top h3 { font-size: 19px; }
+    .thread { padding: 18px 16px; }
+    .thread .q { font-size: 21px; }
+    .reading li, .items li { grid-template-columns: 1fr; }
+    .reading .step { grid-row: auto; }
+  }
+</style>
+<style>
+  .lang { margin-left: auto; text-transform: none; letter-spacing: 0; display: inline-flex; border: 1px solid var(--line, #d0d5dd); border-radius: 999px; overflow: hidden; }
+  .lang a, .lang b { padding: 2px 12px; text-decoration: none; font-weight: 500; }
+  .lang b { background: var(--ink, #111); color: var(--bg, #fff); }
+  .page { gap: 32px; }
+  .debates { display: grid; gap: 10px; }
+  .debates .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 14px; border-top: 1px solid var(--faint); padding-top: 10px; }
+  .debates .row:first-of-type { border-top: 0; padding-top: 0; }
+  .dir { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dir.bull { color: var(--up); } .dir.bear { color: var(--down); } .dir.neutral { color: var(--muted); }
+  .nav { display: flex; gap: 16px; font-family: var(--mono); font-size: 12.5px; }
+  @media (max-width: 520px) { .debates .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g></symbol>
+</defs></svg>
+
+<div class="page">
+
+  <header>
+    <div class="meta">
+      <span>AI Sector Daily · Night Wrap</span>
+      <span>Wednesday · Dec 23, 2026</span>
+      <span class="lang" role="navigation" aria-label="Language"><b>EN</b><a href="index.zh.html" lang="zh-Hans">中文</a></span>
+    </div>
+    <h1>US-China truce extended, chips rebound · Gerstner buys CoreWeave back · Anthropic's new models weigh on software</h1>
+    <p class="deck">The headlines take 20 seconds, the whole page about 4 minutes. Prices are today's moves to the close.</p>
+
+    <div class="market" aria-label="The chain today · equal-weight move per layer">
+      <div class="tks">
+        <span class="tk up" data-ticker="SPY" data-pct="0.8"><b>S&amp;P 500</b> +0.8%</span> <span class="tk up" data-ticker="QQQ" data-pct="1.2"><b>Nasdaq 100</b> +1.2%</span> <span class="tk up" data-ticker="SMH" data-pct="1.8"><b>Semis (SMH)</b> +1.8%</span> <span class="tk up" data-ticker="NVDA" data-pct="4.4"><b>NVDA</b> +4.4%</span> <span class="tk up" data-ticker="MSFT" data-pct="0.3"><b>MSFT</b> +0.3%</span> <span class="tk down" data-ticker="MU" data-pct="-0.4"><b>MU</b> −0.4%</span>
+      </div>
+      <span class="label">The chain today · equal-weight move per layer</span>
+      <div class="chain">
+        <span class="lyr up" data-layer="1-2" data-pct="0.2"><span class="n">EDA and IP</span><span class="p">+0.2%</span></span>
+        <span class="lyr up" data-layer="3" data-pct="1.1"><span class="n">Chip designers</span><span class="p">+1.1%</span></span>
+        <span class="lyr up" data-layer="4" data-pct="0.5"><span class="n">Equipment</span><span class="p">+0.5%</span></span>
+        <span class="lyr down" data-layer="5" data-pct="-0.7"><span class="n">Foundry and packaging</span><span class="p">−0.7%</span></span>
+        <span class="lyr up" data-layer="6" data-pct="1.4"><span class="n">Memory and storage</span><span class="p">+1.4%</span></span>
+        <span class="lyr up" data-layer="7" data-pct="1.1"><span class="n">Networking and optics</span><span class="p">+1.1%</span></span>
+        <span class="lyr up" data-layer="8a" data-pct="2.0"><span class="n">Servers and ODMs</span><span class="p">+2.0%</span></span>
+        <span class="lyr up" data-layer="8b" data-pct="1.6"><span class="n">Power, cooling and grid</span><span class="p">+1.6%</span></span>
+        <span class="lyr up" data-layer="8c" data-pct="1.0"><span class="n">Analog and power chips</span><span class="p">+1.0%</span></span>
+        <span class="lyr up" data-layer="8d" data-pct="3.3"><span class="n">Data center real estate</span><span class="p">+3.3%</span></span>
+        <span class="lyr up" data-layer="9" data-pct="1.3"><span class="n">Cloud and neoclouds</span><span class="p">+1.3%</span></span>
+        <span class="lyr down" data-layer="10-11" data-pct="-0.4"><span class="n">Models, software and adoption</span><span class="p">−0.4%</span></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="top" aria-labelledby="top-h">
+    <h2 id="top-h">Today</h2>
+    <ol>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">NVDA</span>
+              <span class="who"><b>Bessent, Greer</b> · Dec 23, 4:05pm</span>
+              <span class="pill">Chip designers</span>
+            </div>
+            <h3>US-China truce extended to July 10; Nvidia erases most of Tuesday's drop</h3>
+          </div>
+          <p>Update: Bessent and Greer extended the trade truce six months, removing the Jan 10 cliff; chips extended gains into the close. Trump still has not committed to the export bill; deadline about Jan 2. Core PCE ran 3.4%, above the 3.3% consensus.</p>
+          <div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="4.4"><b>NVDA</b> +4.4%</span> <span class="tk up" data-ticker="AMD" data-pct="2.5"><b>AMD</b> +2.5%</span> <span class="tk up" data-ticker="AVGO" data-pct="2.8"><b>AVGO</b> +2.8%</span> <span class="tk up" data-ticker="SMCI" data-pct="5.5"><b>SMCI</b> +5.5%</span> <span class="tk up" data-ticker="DELL" data-pct="3.5"><b>DELL</b> +3.5%</span> <span class="tk up" data-ticker="COHR" data-pct="5.3"><b>COHR</b> +5.3%</span></div>
+          <p class="read"><b>Read:</b> A hot inflation print did not stop it: the market now prices a veto or a soft rule. Asia closed before the truce.</p>
+          <p class="look"><b>Look at:</b> <b>6857.T</b> Tokyo sold Tuesday's bill news and has not seen the truce · <b>2454.TW</b> MediaTek led Taiwan down before the extension.</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: U.S., China extend trade truce by six months as Trump weighs AI chip export bill</a> · <a href="https://www.cnbc.com/2026/12/23/briefing-room-nvidia-credit-trump-chip-bill.html">CNBC: AI chip curbs await Trump's call as China reportedly weighs retaliation</a> · <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA: Personal Income and Outlays, November 2026</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">CRWV</span>
+              <span class="who"><b>Altimeter, Nvidia</b> · Dec 23</span>
+              <span class="pill">Cloud and neoclouds</span>
+            </div>
+            <h3>Gerstner buys back CoreWeave and Nvidia; CNBC tallies Nvidia's $70bn of backing</h3>
+          </div>
+          <p>Gerstner said Altimeter went from small to a "medium-large position" in both, now "too cheap to ignore." Same day, CNBC counted at least $70bn of Nvidia money in 148 rounds this year, including $2bn each in CoreWeave and Nebius.</p>
+          <div class="tks"><span class="tk up" data-ticker="CRWV" data-pct="6.6"><b>CRWV</b> +6.6%</span> <span class="tk up" data-ticker="NBIS" data-pct="2.5"><b>NBIS</b> +2.5%</span> <span class="tk up" data-ticker="NVDA" data-pct="4.4"><b>NVDA</b> +4.4%</span> <span class="tk up" data-ticker="APLD" data-pct="8.4"><b>APLD</b> +8.4%</span> <span class="tk up" data-ticker="WULF" data-pct="5.6"><b>WULF</b> +5.6%</span></div>
+          <p class="read"><b>Read:</b> A famous buyer, not new financing; the neoclouds led on sentiment. Their biggest backer is also their supplier, which keeps D07 leaning bear.</p>
+          <p class="look"><b>Look at:</b> <b>NBIS</b> the same $2bn Nvidia stake as CoreWeave, a smaller bounce.</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html">CNBC: Altimeter's Gerstner got back into buying Nvidia and CoreWeave after stocks got 'too cheap to ignore'</a> · <a href="https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html">CNBC: Nvidia's $70 billion investment spree in 2026 deepens AI companies' reliance on chipmaker</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">NOW</span>
+              <span class="who"><b>Anthropic</b> · Dec 23</span>
+              <span class="pill">Models, software and adoption</span>
+            </div>
+            <h3>Anthropic ships Opus 5.6 at old prices; software slips on an up day</h3>
+          </div>
+          <p>Claude Opus 5.6 and Sonnet 5.6 launched at unchanged prices; Opus leads Artificial Analysis's index by three points. Goldman's tracker shows AI adoption flat near 25% in December. Software fell while the Nasdaq rose.</p>
+          <div class="tks"><span class="tk down" data-ticker="NOW" data-pct="-1.0"><b>NOW</b> −1.0%</span> <span class="tk down" data-ticker="CRM" data-pct="-0.6"><b>CRM</b> −0.6%</span> <span class="tk down" data-ticker="SNOW" data-pct="-0.6"><b>SNOW</b> −0.6%</span> <span class="tk down" data-ticker="DDOG" data-pct="-0.6"><b>DDOG</b> −0.6%</span> <span class="tk down" data-ticker="ADBE" data-pct="-0.4"><b>ADBE</b> −0.4%</span></div>
+          <p class="read"><b>Read:</b> Better models at the same price push agents toward seat software, and adoption is not rising fast enough to add revenue first.</p>
+          <p class="look"><b>Look at:</b> <b>NOW</b> the largest agent bet among seat-priced names.</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/23/anthropic-claude-opus-sonnet-5-6-ai-adoption.html">CNBC: New Anthropic models impress Wall Street even as AI adoption, revenue growth slows</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="thread debates" aria-labelledby="deb-h">
+    <h2 id="deb-h"><svg class="si" aria-hidden="true"><use href="#i-trend"/></svg>Debates</h2>
+    <div class="row"><span><span class="pill">D08 · China</span> <span class="dir bull">Toward bull</span></span><p>The US-China truce runs to July 10 while Trump weighs the bill; China had threatened retaliation. <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: U.S., China extend trade truce by six months as Trump weighs AI chip export bill</a></p></div>
+    <div class="row"><span><span class="pill">D04 · Equipment</span> <span class="dir bear">Toward bear</span></span><p>ASML will lobby to keep servicing its China fleet; Mizuho calls lost service revenue the bigger risk. <a href="https://www.cnbc.com/2026/12/23/asml-ai-chip-export-bill-china.html">CNBC: ASML plans lobbying push against U.S. AI chip bill that targeted Nvidia</a></p></div>
+    <div class="row"><span><span class="pill">D07 · Neoclouds</span> <span class="dir bear">Toward bear</span></span><p>Nvidia put at least $70bn into 148 rounds this year; Futurum says most of it returns as orders. <a href="https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html">CNBC: Nvidia's $70 billion investment spree in 2026 deepens AI companies' reliance on chipmaker</a></p></div>
+    <div class="row"><span><span class="pill">D09 · Software</span> <span class="dir bear">Toward bear</span></span><p>Anthropic shipped stronger models at unchanged prices; software lagged a rising market. <a href="https://www.cnbc.com/2026/12/23/anthropic-claude-opus-sonnet-5-6-ai-adoption.html">CNBC: New Anthropic models impress Wall Street even as AI adoption, revenue growth slows</a></p></div>
+  </section>
+
+  <section aria-labelledby="mov-h">
+    <h2 id="mov-h"><svg class="si" aria-hidden="true"><use href="#i-bolt"/></svg>Movers</h2>
+    <ul class="items">
+      <li><span class="tk up" data-ticker="APLD" data-pct="8.4"><b>APLD</b> +8.4%</span><p>No company news; data-center landlords led the rebound (see Today).</p></li>
+      <li><span class="tk up" data-ticker="CRWV" data-pct="6.6"><b>CRWV</b> +6.6%</span><p>Gerstner said Altimeter bought back in (see Today). <a href="https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html">CNBC: Altimeter's Gerstner got back into buying Nvidia and CoreWeave after stocks got 'too cheap to ignore'</a></p></li>
+      <li><span class="tk up" data-ticker="0100.HK" data-pct="6.4"><b>0100.HK</b> +6.4%</span><p>No news found for the move.</p></li>
+      <li><span class="tk up" data-ticker="AXTI" data-pct="5.8"><b>AXTI</b> +5.8%</span><p>No company news; bounced after Tuesday's export selloff.</p></li>
+      <li><span class="tk up" data-ticker="WULF" data-pct="5.6"><b>WULF</b> +5.6%</span><p>No company news; rose with the neoclouds.</p></li>
+      <li><span class="tk down" data-ticker="2513.HK" data-pct="-6.9"><b>2513.HK</b> −6.9%</span><p>No news found; fell the same day MiniMax rose.</p></li>
+      <li><span class="tk down" data-ticker="300308.SZ" data-pct="-6.4"><b>300308.SZ</b> −6.4%</span><p>No company news; China's optics fell after Tuesday's US rout.</p></li>
+      <li><span class="tk down" data-ticker="3711.TW" data-pct="-6.3"><b>3711.TW</b> −6.3%</span><p>Taiwan fell on S&P's Nvidia cut and the bill. <a href="https://focustaiwan.tw/business/202612230016">Focus Taiwan: Taiex drops nearly 1,400 points after Nvidia credit downgrade</a></p></li>
+      <li><span class="tk down" data-ticker="6857.T" data-pct="-6.0"><b>6857.T</b> −6.0%</span><p>No company news; Tokyo closed before the truce extension.</p></li>
+      <li><span class="tk down" data-ticker="2454.TW" data-pct="-5.9"><b>2454.TW</b> −5.9%</span><p>Taiwan fell on S&P's Nvidia cut and the bill. <a href="https://focustaiwan.tw/business/202612230016">Focus Taiwan: Taiex drops nearly 1,400 points after Nvidia credit downgrade</a></p></li>
+    </ul>
+  </section>
+
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h"><svg class="si" aria-hidden="true"><use href="#i-calendar"/></svg>Tomorrow</h2>
+    <div class="row"><span class="when">Dec 24, Asia</span><span>Tokyo and Taiwan's first session after the truce extension. <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: U.S., China extend trade truce by six months as Trump weighs AI chip export bill</a></span></div>
+    <div class="row"><span class="when">Dec 24, 1pm</span><span>US markets close early and stay shut Dec 25. No universe earnings. <a href="https://www.nyse.com/markets/hours-calendars">NYSE: holidays and trading hours</a></span></div>
+    <div class="row"><span class="when">By about Jan 2</span><span><b>Trump</b> signs or vetoes the chip export package; ASML lobbies for service licences. <a href="https://www.cnbc.com/2026/12/23/briefing-room-nvidia-credit-trump-chip-bill.html">CNBC: AI chip curbs await Trump's call as China reportedly weighs retaliation</a> · <a href="https://www.cnbc.com/2026/12/23/asml-ai-chip-export-bill-china.html">CNBC: ASML plans lobbying push against U.S. AI chip bill that targeted Nvidia</a></span></div>
+  </section>
+
+  <footer>
+    <p class="nav"><a href="../">All Night Wraps</a><a href="https://weekly.aifund.cc/">AI Sector Weekly</a></p>
+    <p>Prices are today's moves to the close, as of 2026-12-23 19:00 ET. Layer moves are equal-weight averages of the names in each layer.</p>
+    <p>Compiled by AI agents working from a human investor's framework. Please read as a starting point for your own research, not as investment advice. Reads are the agents' judgement; facts link to their source.</p>
+  </footer>
+
+</div>
+</body>
+</html>
