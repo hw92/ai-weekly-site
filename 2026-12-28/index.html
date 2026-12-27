@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sector Weekly W52</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --ink: #111827; --muted: #586174; --faint: #dfe3ea;
+    --accent: #2447b3; --accent-soft: #e8edfb; --read: #0f5f4a; --pill-bg: #eef1f6;
+    --up: #0b7a4b; --up-bg: #e3f4ea; --down: #b42318; --down-bg: #fbe9e7; --flat: #586174; --flat-bg: #eef1f6;
+    --tile-ring: rgba(17, 24, 39, 0.08);
+    --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0e1117; --surface: #161b24; --ink: #e6e9ef; --muted: #9aa3b4; --faint: #2a3140;
+      --accent: #93a9ff; --accent-soft: #1d2640; --read: #6fd3b3; --pill-bg: #1e2532;
+      --up: #5fd39a; --up-bg: #12301f; --down: #ff8a7a; --down-bg: #3a1a16; --flat: #9aa3b4; --flat-bg: #1e2532;
+      --tile-ring: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; padding: 32px 16px 56px; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  p { margin: 0; }
+  .mono, .meta, .date, .src, .who { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); }
+
+  /* Masthead */
+  header { display: grid; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 38px); line-height: 1.05; margin: 0; text-wrap: balance; }
+  .deck { color: var(--muted); max-width: 62ch; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 14px; }
+  .si { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 6px; }
+
+  /* Ticker chips: every number here is copied from market.json */
+  .tks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk { display: inline-flex; align-items: baseline; gap: 6px; padding: 1px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+        font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--flat-bg); color: var(--flat); }
+  .tk.up { background: var(--up-bg); color: var(--up); }
+  .tk.down { background: var(--down-bg); color: var(--down); }
+  .tk b { font-weight: 600; color: var(--ink); }
+
+  /* Market bar and chain strip */
+  .market { display: grid; gap: 10px; }
+  .market .label { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .lyr { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; text-decoration: none; background: var(--flat-bg); color: var(--flat); border: 1px solid transparent; }
+  .lyr:hover { border-color: currentColor; }
+  .lyr.up { background: var(--up-bg); color: var(--up); }
+  .lyr.down { background: var(--down-bg); color: var(--down); }
+  .lyr .n { font-size: 12px; line-height: 1.25; color: var(--ink); }
+  .lyr .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Source tile, kicker, pill */
+  .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px var(--tile-ring);
+          background: #1f2937; color: #fff; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+  .logo.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+  .logo svg { width: 16px; height: 16px; }
+  .t-filing { background: #003e6b; } .t-data { background: #0f766e; } .t-scoop { background: #7c3aed; } .t-analysis { background: #b45309; }
+  .t-social { background: #be185d; } .t-company { background: #24292f; } .t-policy { background: #b42318; } .t-cal { background: var(--accent); color: var(--surface); }
+  .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .who b { color: var(--ink); font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--pill-bg); color: var(--muted);
+          font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* This week */
+  .top { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px 22px 8px; }
+  .top ol { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+  .top li { counter-increment: rank; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; padding-block: 16px; border-top: 1px solid var(--faint); }
+  .top li:first-child { border-top: 0; padding-top: 0; }
+  .top li::before { content: counter(rank); font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--accent); }
+  .top h3 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  .top .body { display: grid; gap: 8px; }
+  .top .body p { max-width: 66ch; }
+  .read { color: var(--read); font-weight: 500; }
+  .read b, .look b { font-weight: 600; }
+  .look { font-size: 15px; }
+  .src { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+  /* The trend */
+  .trend { display: grid; gap: 18px; }
+  .trend h2 { margin: 0; }
+  .thread { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px; display: grid; gap: 12px; }
+  .thread .q { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .thread p { max-width: 66ch; }
+  .lean { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .lean b { color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .against { border-left: 3px solid var(--down); padding: 2px 0 2px 12px; }
+  .against b { color: var(--down); font-weight: 600; }
+  .sub { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 -4px; }
+  .qs { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 66ch; }
+  .reading { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .reading li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 14px; padding-top: 12px; border-top: 1px solid var(--faint); }
+  .reading .step { grid-row: span 2; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 3px; }
+  .reading a { font-weight: 500; }
+  .reading .why { font-size: 14.5px; color: var(--muted); }
+
+  .score { border: 1px solid var(--faint); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+  .verdict { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .verdict.held { color: var(--up); } .verdict.wrong { color: var(--down); } .verdict.open { color: var(--muted); }
+
+  /* Also this week */
+  .layers { display: grid; gap: 26px; }
+  .layer { display: grid; gap: 10px; scroll-margin-top: 16px; }
+  .layer + .layer { padding-top: 24px; border-top: 1px solid var(--faint); }
+  .layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .layer h3 { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0; }
+  .layer h3 .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .layer h3.up .p { color: var(--up); } .layer h3.down .p { color: var(--down); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .items li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+  .items .tk { justify-self: start; margin-top: 2px; }
+  .items p { max-width: 62ch; }
+  .quiet { color: var(--muted); font-style: italic; }
+
+  /* Coming up */
+  .ahead { background: var(--accent-soft); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+  .ahead h2 { margin: 0; }
+  .ahead .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
+  .ahead .when { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding-top: 3px; }
+
+  /* Sources */
+  .sources { display: grid; gap: 14px; border-top: 1px solid var(--faint); padding-top: 20px; }
+  .sources h2 { margin: 0; }
+  .sources h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+  .sources ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14.5px; }
+  .sources .why { color: var(--muted); }
+
+  footer { font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
+
+  @media (max-width: 520px) {
+    .top { padding: 18px 16px 4px; }
+    .top li { grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; }
+    .top h3 { font-size: 19px; }
+    .thread { padding: 18px 16px; }
+    .thread .q { font-size: 21px; }
+    .reading li, .items li { grid-template-columns: 1fr; }
+    .reading .step { grid-row: auto; }
+  }
+</style>
+<style>
+  .lang { margin-left: auto; text-transform: none; letter-spacing: 0; display: inline-flex; border: 1px solid var(--line, #d0d5dd); border-radius: 999px; overflow: hidden; }
+  .lang a, .lang b { padding: 2px 12px; text-decoration: none; font-weight: 500; }
+  .lang b { background: var(--ink, #111); color: var(--bg, #fff); }
+</style>
+<style>
+  .score { display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: start; border-top: 1px solid var(--faint); padding-top: 10px; }
+  .score .row p { margin: 0; max-width: 66ch; }
+  .score .v { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .score .v.held { color: var(--up); } .score .v.wrong { color: var(--down); } .score .v.open, .score .v.mixed { color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g></symbol>
+</defs></svg>
+
+<div class="page">
+
+  <header>
+    <div class="meta">
+      <span>AI Sector Weekly · No. 4</span>
+      <span>Week 52 · Dec 21 – 27, 2026</span>
+      <span class="lang" role="navigation" aria-label="Language"><b>EN</b><a href="index.zh.html" lang="zh-Hans">中文</a></span>
+    </div>
+    <h1>Chip curbs clear Congress and toolmakers fall · AI designs a CPU core and EDA routs · PJM 16 GW short</h1>
+    <p class="deck">The headlines take 20 seconds, the top five about 5 minutes, the whole page about 19 minutes. Prices are weekly moves to the Dec 24 close; US markets were shut Dec 25.</p>
+
+    <div class="market" aria-label="The chain this week · equal-weight move per layer · tap a layer for its news">
+      <div class="tks">
+        <span class="tk up" data-ticker="SPY" data-pct="1.8"><b>S&amp;P 500</b> +1.8%</span> <span class="tk up" data-ticker="QQQ" data-pct="0.4"><b>Nasdaq 100</b> +0.4%</span> <span class="tk down" data-ticker="SMH" data-pct="-4.7"><b>Semis (SMH)</b> −4.7%</span> <span class="tk up" data-ticker="NVDA" data-pct="0.4"><b>NVDA</b> +0.4%</span> <span class="tk up" data-ticker="MSFT" data-pct="3.2"><b>MSFT</b> +3.2%</span> <span class="tk down" data-ticker="MU" data-pct="-5.7"><b>MU</b> −5.7%</span>
+      </div>
+      <span class="label">The chain this week · equal-weight move per layer · tap a layer for its news</span>
+      <div class="chain">
+        <a class="lyr down" href="#layer-1-2" data-layer="1-2" data-pct="-10.2"><span class="n">EDA and IP</span><span class="p">−10.2%</span></a>
+        <a class="lyr down" href="#layer-3" data-layer="3" data-pct="-4.9"><span class="n">Chip designers</span><span class="p">−4.9%</span></a>
+        <a class="lyr down" href="#layer-4" data-layer="4" data-pct="-10.0"><span class="n">Equipment</span><span class="p">−10.0%</span></a>
+        <a class="lyr down" href="#layer-5" data-layer="5" data-pct="-5.2"><span class="n">Foundry and packaging</span><span class="p">−5.2%</span></a>
+        <a class="lyr down" href="#layer-6" data-layer="6" data-pct="-2.2"><span class="n">Memory and storage</span><span class="p">−2.2%</span></a>
+        <a class="lyr down" href="#layer-7" data-layer="7" data-pct="-7.7"><span class="n">Networking and optics</span><span class="p">−7.7%</span></a>
+        <a class="lyr up" href="#layer-8a" data-layer="8a" data-pct="4.5"><span class="n">Servers and ODMs</span><span class="p">+4.5%</span></a>
+        <a class="lyr up" href="#layer-8b" data-layer="8b" data-pct="1.4"><span class="n">Power, cooling and grid</span><span class="p">+1.4%</span></a>
+        <a class="lyr down" href="#layer-8c" data-layer="8c" data-pct="-2.6"><span class="n">Analog and power chips</span><span class="p">−2.6%</span></a>
+        <a class="lyr down" href="#layer-8d" data-layer="8d" data-pct="-3.2"><span class="n">Data center real estate</span><span class="p">−3.2%</span></a>
+        <a class="lyr up" href="#layer-9" data-layer="9" data-pct="0.9"><span class="n">Cloud and neoclouds</span><span class="p">+0.9%</span></a>
+        <a class="lyr up" href="#layer-10-11" data-layer="10-11" data-pct="1.6"><span class="n">Models, software and adoption</span><span class="p">+1.6%</span></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="top" aria-labelledby="top-h">
+    <h2 id="top-h">This week</h2>
+    <ol>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-filing" aria-hidden="true">GOV</span>
+              <span class="who"><b>Congress, White House, MOFCOM</b> · Dec 21–25</span>
+              <a class="pill" href="#layer-4" style="text-decoration:none">Equipment</a>
+            </div>
+            <h3>Chip curbs clear Congress 331-0, Trump will sign; toolmakers lead the fall</h3>
+          </div>
+          <p>The House passed the Export Controls Modernization Act 331-0 on Dec 21, a day after the Senate. It sets a presumption of denial for chips above 21,000 processing performance, orders a remote-access rule within 60 days, and, through MATCH, tells BIS to impose its own tool controls where allies do not follow within 150 days. Trump said Dec 24 he will sign: "it can cause lots of problems." Beijing warned of "enormous shocks and chaos" in supply chains.</p>
+          <div class="tks"><span class="tk down" data-ticker="ASML" data-pct="-6.3"><b>ASML</b> −6.3%</span> <span class="tk down" data-ticker="AMAT" data-pct="-9.4"><b>AMAT</b> −9.4%</span> <span class="tk down" data-ticker="LRCX" data-pct="-9.2"><b>LRCX</b> −9.2%</span> <span class="tk down" data-ticker="KLAC" data-pct="-9.3"><b>KLAC</b> −9.3%</span> <span class="tk down" data-ticker="ACMR" data-pct="-11.9"><b>ACMR</b> −11.9%</span> <span class="tk down" data-ticker="AXTI" data-pct="-14.6"><b>AXTI</b> −14.6%</span></div>
+          <p class="read"><b>Read:</b> Equipment, not Nvidia, took the hit: the law reaches allied tools and their servicing, and toolmakers fell about twice the semis index while NVDA ended flat. The truce extension to July 10 does not cover export rules. A signature is priced; Chinese retaliation on rare earths is not.</p>
+          <p class="look"><b>Look at:</b> <b>ASML</b> China about 20% of 2026 sales; Mizuho counts about 345 immersion tools there that need service · <b>AXTI</b> makes indium phosphide in China, so it carries both sides of the fight · <b>8035.T</b> the other allied toolmaker MATCH targets; it fell less than the US names.</p>
+          <div class="src"><a href="https://www.nbcnews.com/business/economy/house-passes-ai-chip-export-limits-trump-nvidia-rcna615847">NBC News: House passes AI chip export limits aimed at Nvidia</a> · <a href="https://www.insideglobaltech.com/2026/12/23/congress-passes-tighter-chip-export-controls-in-final-hours-of-119th-congress/">Covington (Inside Global Tech): Congress passes tighter chip export controls</a> · <a href="https://www.cbsnews.com/news/trump-says-he-will-sign-export-controls-bill-into-law/">CBS News: Trump says he will sign the export controls bill</a> · <a href="https://aa.com.tr/en/economy/asml-warns-us-match-act-could-disrupt-chip-supply-chains/4167228">Anadolu: ASML warns the MATCH Act could disrupt chip supply chains</a> · <a href="https://www.aljazeera.com/economy/2026/12/25/supply-chain-chaos-china-warns-us-against-signing-export-bill">Al Jazeera: China warns of supply-chain chaos if the US signs the export bill</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">AI</span>
+              <span class="who"><b>OpenAI, Anthropic, Futurum</b> · Dec 21–23</span>
+              <a class="pill" href="#layer-1-2" style="text-decoration:none">EDA and IP</a>
+            </div>
+            <h3>OpenAI's model designs a CPU core; Cadence and Synopsys lead the rout</h3>
+          </div>
+          <p>OpenAI launched Voyager on Dec 21: partners get GPT-Ada, which designed a 64-bit out-of-order RISC-V core from a written spec; 90% of designs met every criterion, averaging 5.0 times the reference core's simulated throughput. The same day Anthropic's Opus 5.6 scored 91.4% on a CAD benchmark, against 65.3% for its predecessor. EDA fell most on Dec 22, with the export package; the bill never names design software.</p>
+          <div class="tks"><span class="tk down" data-ticker="CDNS" data-pct="-13.8"><b>CDNS</b> −13.8%</span> <span class="tk down" data-ticker="SNPS" data-pct="-11.5"><b>SNPS</b> −11.5%</span> <span class="tk down" data-ticker="ARM" data-pct="-5.4"><b>ARM</b> −5.4%</span> <span class="tk down" data-ticker="AMD" data-pct="-6.2"><b>AMD</b> −6.2%</span></div>
+          <p class="read"><b>Read:</b> The market sold the toll road on the fear that the cars drive themselves. That is early: GPT-Ada ran inside EDA tools, and signoff still belongs to the incumbents. But the selloff shows how little of GS's agentic-EDA upside (Buy on both, Dec 3) investors will pay for now.</p>
+          <p class="look"><b>Look at:</b> <b>CDNS</b> the worst EDA name; GS put it about 31 times forward earnings against a 38 median before the drop · <b>AMD</b> a Voyager partner; OpenAI cites earlier work on its GPU and CPU designs · <b>ARM</b> fell with the layer; CPU design is the task OpenAI chose to show.</p>
+          <div class="src"><a href="https://openai.com/index/voyager/">OpenAI: Voyager and GPT-Ada</a> · <a href="https://thenextweb.com/news/openai-voyager-gpt-ada-unreleased-model-partners-axios">The Next Web: OpenAI's Voyager gives partners an unreleased chip-design model</a> · <a href="https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6">Anthropic: Claude Opus 5.6 and Sonnet 5.6</a> · <a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/">Futurum (Brendan Burke): GPT-Ada rehashes a solved CPU design problem</a> · <a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-data" aria-hidden="true">PJM</span>
+              <span class="who"><b>PJM, Vistra, Amazon</b> · Dec 21–23</span>
+              <a class="pill" href="#layer-8b" style="text-decoration:none">Power, cooling and grid</a>
+            </div>
+            <h3>PJM auction 16 GW short at the cap; Amazon locks in Vistra nuclear</h3>
+          </div>
+          <p>PJM's 2029/30 auction cleared 131,466 MW at the $337.83/MW-day cap, 16,313 MW short of the requirement, against 6,831 MW short in July; without the cap PJM's simulation put prices near $594. Talen cleared 7,827 MW, about $965m. The market monitor says the forecast holds 27,604 MW of data-center load. Amazon signed 20 years of Beaver Valley's nearly 1,900 MW with Vistra, plus an SMR study.</p>
+          <div class="tks"><span class="tk up" data-ticker="TLN" data-pct="7.4"><b>TLN</b> +7.4%</span> <span class="tk up" data-ticker="VST" data-pct="6.3"><b>VST</b> +6.3%</span> <span class="tk up" data-ticker="CEG" data-pct="2.6"><b>CEG</b> +2.6%</span> <span class="tk up" data-ticker="NRG" data-pct="2.1"><b>NRG</b> +2.1%</span> <span class="tk up" data-ticker="AMZN" data-pct="3.7"><b>AMZN</b> +3.7%</span></div>
+          <p class="read"><b>Read:</b> The plant owners win both ways: capped prices for years and hyperscalers paying for long contracts. Talen and Vistra led the US gainers. The risk is political: the monitor wants a rerun without data-center load, and FERC rules by Jan 29. A rerun would hit the price, not the PPAs.</p>
+          <p class="look"><b>Look at:</b> <b>TLN</b> 7,827 MW cleared, about $965m of capacity revenue · <b>CEG</b> the largest cleared volume, 18,625 MW, and the smallest gain of the three · <b>VRT</b> the shortage needs new build, but the cooling name fell.</p>
+          <div class="src"><a href="https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/">PJM: capacity auction underscores urgent need for new supply, Dec 22</a> · <a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a> · <a href="https://www.sec.gov/Archives/edgar/data/0001692819/000114036126048913/ef20088225_ex99-1.htm">Vistra: 20-year Beaver Valley agreement with Amazon (SEC 8-K)</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-data" aria-hidden="true">TF</span>
+              <span class="who"><b>TrendForce, Focus Taiwan</b> · Dec 23–24</span>
+              <a class="pill" href="#layer-8a" style="text-decoration:none">Servers and ODMs</a>
+            </div>
+            <h3>TrendForce cuts 2027 AI server growth; server stocks lead anyway</h3>
+          </div>
+          <p>TrendForce now sees 2027 AI server shipments up 28–29% and 2028 about 8%, citing the November remote-access rule, data-center politics in Texas, Georgia and Wisconsin, and shortages of HBM, CPUs, substrates and MLCCs. A day later it said Samsung takes the HBM revenue lead in 2027, with share rising to 40% from 34% while SK hynix falls to 32% from 45%. Servers were still the best layer; Taiwan's ODMs led on Dec 24.</p>
+          <div class="tks"><span class="tk up" data-ticker="DELL" data-pct="4.4"><b>DELL</b> +4.4%</span> <span class="tk up" data-ticker="SMCI" data-pct="6.2"><b>SMCI</b> +6.2%</span> <span class="tk up" data-ticker="HPE" data-pct="5.4"><b>HPE</b> +5.4%</span> <span class="tk up" data-ticker="2382.TW" data-pct="5.3"><b>2382.TW</b> +5.3%</span> <span class="tk up" data-ticker="005930.KS" data-pct="3.1"><b>005930.KS</b> +3.1%</span> <span class="tk down" data-ticker="000660.KS" data-pct="-3.8"><b>000660.KS</b> −3.8%</span></div>
+          <p class="read"><b>Read:</b> A growth cut and the best week for servers: buyers read shortages as pricing, not lost volume. That holds only if the parts arrive. The HBM call landed in prices at once: Samsung rose, SK hynix and Micron fell. 2028 at 8% is the number D01 bulls must now beat.</p>
+          <p class="look"><b>Look at:</b> <b>005930.KS</b> the one memory maker up; TrendForce's HBM share call is the reason to own it · <b>000660.KS</b> loses the most share in TrendForce's 2027 call · <b>SMCI</b> no company news; the high-beta server name led the layer.</p>
+          <div class="src"><a href="https://www.trendforce.com/presscenter/news/20261223-13370.html">TrendForce: 2027 AI server shipment growth revised to 28–29%</a> · <a href="https://www.trendforce.com/presscenter/news/20261224-13372.html">TrendForce: Samsung expected to lead HBM revenue in 2027</a> · <a href="https://focustaiwan.tw/business/202612240007">Focus Taiwan: Taiex rises, servers lead, Dec 24</a> · <a href="https://www.trendforce.com/news/2026/12/23/insights-memory-spot-price-update-dram-selling-pressure-mounts-as-ddr5-2gx8-prices-slide-16-since-early-december/">TrendForce: DDR5 2Gx8 spot down 16% since early December, Dec 23</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">NVDA</span>
+              <span class="who"><b>S&P, CNBC, Altimeter</b> · Dec 21–23</span>
+              <a class="pill" href="#layer-3" style="text-decoration:none">Chip designers</a>
+            </div>
+            <h3>S&P cuts Nvidia; CNBC counts $70bn of Nvidia money in its customers</h3>
+          </div>
+          <p>S&P cut Nvidia to AA- from AA on Dec 22, citing executive oversight and potential export-control violations. CNBC counted at least $70bn in 148 rounds this year (Dealroom), including $2bn each into CoreWeave and Nebius; Futurum's Nick Patience: "most of Nvidia's investments return to the company as orders." Gerstner said Altimeter bought back Nvidia and CoreWeave. Cantor cut Nebius to Neutral on Dec 21.</p>
+          <div class="tks"><span class="tk up" data-ticker="NVDA" data-pct="0.4"><b>NVDA</b> +0.4%</span> <span class="tk up" data-ticker="CRWV" data-pct="2.8"><b>CRWV</b> +2.8%</span> <span class="tk down" data-ticker="NBIS" data-pct="-10.4"><b>NBIS</b> −10.4%</span> <span class="tk down" data-ticker="IREN" data-pct="-3.1"><b>IREN</b> −3.1%</span></div>
+          <p class="read"><b>Read:</b> Nvidia ended flat while its layer fell: the governance discount is old news, and the curbs hurt tools more than GPUs. The financing loop is the newer risk. Nebius, a $2bn Nvidia investee, fell most in cloud on its downgrade. Nvidia's annual report will show how much it has guaranteed.</p>
+          <p class="look"><b>Look at:</b> <b>NBIS</b> Cantor's cut made it the worst name in cloud · <b>CRWV</b> rose on Gerstner's buy; Nvidia is an investor and a supplier · <b>NVDA</b> Senate Banking wants its board by Jan 29.</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html">CNBC: chips fall on the export package; S&P cuts Nvidia to AA-</a> · <a href="https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html">CNBC: Nvidia's $70bn investment spree in 2026</a> · <a href="https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html">CNBC: Gerstner says Nvidia and CoreWeave are too cheap to ignore</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="trend" aria-labelledby="trend-h">
+    <h2 id="trend-h"><svg class="si" aria-hidden="true"><use href="#i-trend"/></svg>The trend</h2>
+    <p style="max-width:66ch">The market rose and chips fell: the export package and an AI design scare hit EDA, equipment and optics, while Servers and ODMs led. Three debates moved; last week's reads are scored below, four of five held.</p>
+
+    <article class="thread" id="d08">
+      <span class="pill" style="justify-self:start">D08 · China</span>
+      <p class="q">Export curbs are about to become law. Do they bite, and who pays?</p>
+      <p><b>What moved it.</b> The package passed both chambers without a vote against (<a href="https://rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature">Roll Call: chips export package cleared for Trump's signature</a>). It turns chip limits into statute, with a presumption of denial above set thresholds and a 60-day deadline for a remote-access rule (<a href="https://www.insideglobaltech.com/2026/12/23/congress-passes-tighter-chip-export-controls-in-final-hours-of-119th-congress/">Covington (Inside Global Tech): Congress passes tighter chip export controls</a>). It also makes allied toolmakers match US rules or face BIS controls, and lists "advanced optics, and advanced lasers" for a 90-day chokepoint review (<a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a>). Trump says he will sign (<a href="https://www.cbsnews.com/news/trump-says-he-will-sign-export-controls-bill-into-law/">CBS News: Trump says he will sign the export controls bill</a>). The truce runs to July 10, but it does not cover export controls (<a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: US-China trade truce extended to July 10</a>). Prices picked the losers: equipment and optics fell most, and so did China's champions. SMIC and Hua Hong fell with ASML; there was no substitution bid.</p>
+      <p class="lean">Lean: <b>leaning bear</b> · changed from balanced · the rules now have the force of law, and Chinese and US names fell together</p>
+      <p class="against"><b>The other side.</b> ASML says the vote "does not in itself introduce immediate changes" and keeps its plan to add 30% DUV immersion capacity in 2027 (<a href="https://aa.com.tr/en/economy/asml-warns-us-match-act-could-disrupt-chip-supply-chains/4167228">Anadolu: ASML warns the MATCH Act could disrupt chip supply chains</a>). Allies get 150 days, and the President still has licence discretion below the thresholds. Below the thresholds, licences continue with notice to Congress (<a href="https://www.wusf.org/2026-12-21/congress-just-made-it-harder-to-sell-nvidia-chips-to-china-heres-whats-in-the-bill">NPR (via WUSF): what's in the chip export bill</a>). Beijing's answer is still threats: "enormous shocks and chaos" (<a href="https://www.aljazeera.com/economy/2026/12/25/supply-chain-chaos-china-warns-us-against-signing-export-bill">Al Jazeera: China warns of supply-chain chaos if the US signs the export bill</a>).</p>
+      <div class="tks"><span class="tk down" data-ticker="ASML" data-pct="-6.3"><b>ASML</b> −6.3%</span> <span class="tk down" data-ticker="AMAT" data-pct="-9.4"><b>AMAT</b> −9.4%</span> <span class="tk down" data-ticker="LRCX" data-pct="-9.2"><b>LRCX</b> −9.2%</span> <span class="tk down" data-ticker="KLAC" data-pct="-9.3"><b>KLAC</b> −9.3%</span> <span class="tk down" data-ticker="8035.T" data-pct="-6.8"><b>8035.T</b> −6.8%</span> <span class="tk down" data-ticker="0981.HK" data-pct="-12.1"><b>0981.HK</b> −12.1%</span> <span class="tk down" data-ticker="1347.HK" data-pct="-8.3"><b>1347.HK</b> −8.3%</span> <span class="tk down" data-ticker="AXTI" data-pct="-14.6"><b>AXTI</b> −14.6%</span> <span class="tk up" data-ticker="NVDA" data-pct="0.4"><b>NVDA</b> +0.4%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Which tools count as "covered"? The bill ties it to items China cannot make in volume (75% of its demand). Map that list against ASML's and Tokyo Electron's China revenue by product.</li>
+        <li>Does Beijing widen rare-earth curbs, as Reuters reported it is weighing (<a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: US-China trade truce extended to July 10</a>)? Watch MOFCOM in the week after the signing.</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://www.wusf.org/2026-12-21/congress-just-made-it-harder-to-sell-nvidia-chips-to-china-heres-whats-in-the-bill">NPR (via WUSF): what's in the chip export bill</a><span class="why">What's in the bill, in plain English. 4 min.</span></li>
+        <li><span class="step">The data</span><a href="https://www.insideglobaltech.com/2026/12/23/congress-passes-tighter-chip-export-controls-in-final-hours-of-119th-congress/">Covington (Inside Global Tech): Congress passes tighter chip export controls</a><span class="why">Section by section, with the thresholds. 8 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://www.cnbc.com/2026/12/23/asml-ai-chip-export-bill-china.html">CNBC: ASML to lobby over servicing its China fleet</a><span class="why">ASML's China fleet and the service question. 4 min.</span></li>
+        <li><span class="step">The skeptic view</span><a href="https://www.aljazeera.com/economy/2026/12/25/supply-chain-chaos-china-warns-us-against-signing-export-bill">Al Jazeera: China warns of supply-chain chaos if the US signs the export bill</a><span class="why">Beijing's warning and what it could do. 4 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d09">
+      <span class="pill" style="justify-self:start">D09 · Software</span>
+      <p class="q">AI designed a CPU core. Is EDA the next software to be disrupted, or the toll road?</p>
+      <p><b>What moved it.</b> OpenAI showed GPT-Ada writing a whole out-of-order core from a spec (<a href="https://openai.com/index/voyager/">OpenAI: Voyager and GPT-Ada</a>), offered first to selected partners (<a href="https://thenextweb.com/news/openai-voyager-gpt-ada-unreleased-model-partners-axios">The Next Web: OpenAI's Voyager gives partners an unreleased chip-design model</a>). Anthropic's Opus 5.6 jumped on a CAD benchmark the same day (<a href="https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6">Anthropic: Claude Opus 5.6 and Sonnet 5.6</a>). EDA was the worst layer. On Dec 21, the launch day, the stocks barely moved. They fell on Dec 22, the day the export package hit chips, though the bill does not mention design software (<a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a>).</p>
+      <p class="lean">Lean: <b>balanced</b> · unchanged · moved toward bear for EDA; the price fell hard, but no customer or revenue evidence moved</p>
+      <p class="against"><b>The other side.</b> Futurum's Brendan Burke: GPT-Ada "revisits a solved front-end problem while physical implementation and signoff remain with the EDA incumbents" (<a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/">Futurum (Brendan Burke): GPT-Ada rehashes a solved CPU design problem</a>). GS (Dec 3) rates both Buy, sees about $3.7bn a year of new AI software revenue by 2030, and calls the stocks a standard deviation below their ten-year multiples. More design attempts mean more tool usage.</p>
+      <div class="tks"><span class="tk down" data-ticker="CDNS" data-pct="-13.8"><b>CDNS</b> −13.8%</span> <span class="tk down" data-ticker="SNPS" data-pct="-11.5"><b>SNPS</b> −11.5%</span> <span class="tk down" data-ticker="ARM" data-pct="-5.4"><b>ARM</b> −5.4%</span> <span class="tk down" data-ticker="AMD" data-pct="-6.2"><b>AMD</b> −6.2%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Do Cadence and Synopsys price their agent products per seat or per run? Their February guides will show whether usage pricing offsets fewer engineers.</li>
+        <li>Does any Voyager partner take a GPT-Ada design to tapeout? Until then the result is a simulation.</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://openai.com/index/voyager/">OpenAI: Voyager and GPT-Ada</a><span class="why">What GPT-Ada did and how it was measured. 6 min.</span></li>
+        <li><span class="step">The data</span><a href="https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6">Anthropic: Claude Opus 5.6 and Sonnet 5.6</a><span class="why">Anthropic's release, with the CAD benchmark. 5 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://thenextweb.com/news/openai-voyager-gpt-ada-unreleased-model-partners-axios">The Next Web: OpenAI's Voyager gives partners an unreleased chip-design model</a><span class="why">Who gets the model, and why it is not public. 4 min.</span></li>
+        <li><span class="step">The skeptic view</span><a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/">Futurum (Brendan Burke): GPT-Ada rehashes a solved CPU design problem</a><span class="why">Why the back end still belongs to EDA. 6 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread" id="d05">
+      <span class="pill" style="justify-self:start">D05 · Power</span>
+      <p class="q">PJM is 16 GW short. Who gets paid for the shortage, and who gets blamed?</p>
+      <p><b>What moved it.</b> The third straight auction missed its target, and the gap more than doubled (<a href="https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/">PJM: capacity auction underscores urgent need for new supply, Dec 22</a>). Prices sat at the cap, and the uncapped simulation was near $594/MW-day (<a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a>). Amazon signed a 20-year contract for existing nuclear at Beaver Valley (<a href="https://www.sec.gov/Archives/edgar/data/0001692819/000114036126048913/ef20088225_ex99-1.htm">Vistra: 20-year Beaver Valley agreement with Amazon (SEC 8-K)</a>). Prices agreed: Talen and Vistra led the US gainers and power was one of four layers up.</p>
+      <p class="lean">Lean: <b>balanced</b> · unchanged · moved toward bull for plant owners; the political risk to builders grew with the shortfall</p>
+      <p class="against"><b>The other side.</b> The market monitor asked FERC to stop publication and rerun the auction without forecast data-center load. EPSA's Todd Snitchler says "uncertainty in data center forecasts makes the true size of the gap harder to judge" (<a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a>).</p>
+      <div class="tks"><span class="tk up" data-ticker="TLN" data-pct="7.4"><b>TLN</b> +7.4%</span> <span class="tk up" data-ticker="VST" data-pct="6.3"><b>VST</b> +6.3%</span> <span class="tk up" data-ticker="CEG" data-pct="2.6"><b>CEG</b> +2.6%</span> <span class="tk up" data-ticker="NRG" data-pct="2.1"><b>NRG</b> +2.1%</span> <span class="tk down" data-ticker="VRT" data-pct="-3.3"><b>VRT</b> −3.3%</span> <span class="tk down" data-ticker="GEV" data-pct="-0.5"><b>GEV</b> −0.5%</span></div>
+      <p class="sub">Questions to chase</p>
+      <ul class="qs">
+        <li>Does FERC act on PJM's backstop procurement by Jan 29? Backstop contracts favour new build (GEV, BE) over existing plants.</li>
+        <li>What price did Amazon pay Vistra? Look for it in Vistra's 10-K in February. It sets the mark for Talen's and Constellation's next contracts.</li>
+      </ul>
+      <p class="sub">Go deeper</p>
+      <ol class="reading">
+        <li><span class="step">Start here</span><a href="https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/">PJM: capacity auction underscores urgent need for new supply, Dec 22</a><span class="why">PJM's own summary of the auction. 3 min.</span></li>
+        <li><span class="step">The data</span><a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a><span class="why">Every number, the companies' volumes and the objections. 10 min.</span></li>
+        <li><span class="step">Go deeper</span><a href="https://www.sec.gov/Archives/edgar/data/0001692819/000114036126048913/ef20088225_ex99-1.htm">Vistra: 20-year Beaver Valley agreement with Amazon (SEC 8-K)</a><span class="why">The Beaver Valley and SMR agreement. 4 min.</span></li>
+        <li><span class="step">The skeptic view</span><a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a><span class="why">The market monitor's case for a rerun (in the same piece). 3 min.</span></li>
+      </ol>
+    </article>
+
+    <article class="thread score" id="scorecard">
+      <span class="pill" style="justify-self:start">Scorecard · W51</span>
+      <p class="q">How last week's reads did</p>
+      <div class="row"><p><b>Financing (W51):</b> credit is open, at junk prices, with the risk pushed down the chain.</p><span class="v held">Held</span><div><div class="tks"><span class="tk down" data-ticker="WULF" data-pct="-5.0"><b>WULF</b> −5.0%</span> <span class="tk up" data-ticker="DELL" data-pct="4.4"><b>DELL</b> +4.4%</span> <span class="tk down" data-ticker="NBIS" data-pct="-10.4"><b>NBIS</b> −10.4%</span></div></div><p>The landlords and Nebius fell, and Cantor cut Nebius. Servers rose, but on shortages, not financing.</p></div>
+      <div class="row"><p><b>Chips (W51):</b> the squeeze was positioning, not a new view; the high-beta names would give it back.</p><span class="v held">Held</span><div><div class="tks"><span class="tk down" data-ticker="ALAB" data-pct="-14.0"><b>ALAB</b> −14.0%</span> <span class="tk down" data-ticker="ARM" data-pct="-5.4"><b>ARM</b> −5.4%</span> <span class="tk up" data-ticker="NVDA" data-pct="0.4"><b>NVDA</b> +0.4%</span></div></div><p>Astera and Arm fell back. Nvidia, the laggard, held flat.</p></div>
+      <div class="row"><p><b>Memory (W51):</b> buyers want storage volume without the DRAM price peak.</p><span class="v held">Held</span><div><div class="tks"><span class="tk up" data-ticker="P" data-pct="5.3"><b>P</b> +5.3%</span> <span class="tk down" data-ticker="STX" data-pct="-2.0"><b>STX</b> −2.0%</span> <span class="tk down" data-ticker="000660.KS" data-pct="-3.8"><b>000660.KS</b> −3.8%</span></div></div><p>Everpure rose again while DRAM spot fell and SK hynix lagged.</p></div>
+      <div class="row"><p><b>China rules (W51):</b> MATCH is the provision with money attached.</p><span class="v held">Held</span><div><div class="tks"><span class="tk down" data-ticker="ASML" data-pct="-6.3"><b>ASML</b> −6.3%</span> <span class="tk down" data-ticker="688256.SS" data-pct="-9.1"><b>688256.SS</b> −9.1%</span> <span class="tk up" data-ticker="NVDA" data-pct="0.4"><b>NVDA</b> +0.4%</span></div></div><p>Toolmakers led the fall once the House passed it; Nvidia did not.</p></div>
+      <div class="row"><p><b>Software (W51):</b> usage names rise and seat names fall.</p><span class="v wrong">Wrong</span><div><div class="tks"><span class="tk down" data-ticker="DDOG" data-pct="-3.1"><b>DDOG</b> −3.1%</span> <span class="tk up" data-ticker="NOW" data-pct="1.0"><b>NOW</b> +1.0%</span> <span class="tk down" data-ticker="CRM" data-pct="-0.6"><b>CRM</b> −0.6%</span></div></div><p>Datadog fell and ServiceNow rose. One week did not make a trend.</p></div>
+    </article>
+
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h"><svg class="si" aria-hidden="true"><use href="#i-layers"/></svg>Also this week</h2>
+    <div class="layers">
+      <div class="layer" id="layer-1-2">
+        <div class="layer-head">
+          <h3 class="down" data-layer="1-2" data-pct="-10.2">EDA and IP<span class="p">−10.2%</span></h3>
+          <span class="tks"><span class="tk down" data-ticker="ARM" data-pct="-5.4"><b>Best</b> ARM −5.4%</span> <span class="tk down" data-ticker="CDNS" data-pct="-13.8"><b>Worst</b> CDNS −13.8%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="CDNS" data-pct="-13.8"><b>CDNS</b> −13.8%</span><p>Led EDA's fall on Dec 22. See This week, item 2. <a href="https://openai.com/index/voyager/">OpenAI: Voyager and GPT-Ada</a></p></li>
+          <li><span class="tk down" data-ticker="SNPS" data-pct="-11.5"><b>SNPS</b> −11.5%</span><p>Same move; GS rates it Buy at about 22 times forward earnings (Dec 3). <a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/">Futurum (Brendan Burke): GPT-Ada rehashes a solved CPU design problem</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-3">
+        <div class="layer-head">
+          <h3 class="down" data-layer="3" data-pct="-4.9">Chip designers<span class="p">−4.9%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="AVGO" data-pct="1.9"><b>Best</b> AVGO +1.9%</span> <span class="tk down" data-ticker="ALAB" data-pct="-14.0"><b>Worst</b> ALAB −14.0%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="ALAB" data-pct="-14.0"><b>ALAB</b> −14.0%</span><p>No company news found; it gave back the gain from the previous week's short squeeze.</p></li>
+          <li><span class="tk up" data-ticker="NVDA" data-pct="0.4"><b>NVDA</b> +0.4%</span><p>S&P cut it to AA- (Dec 22). It rebounded on the truce news on Dec 23 and finished flat while its layer fell. <a href="https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html">CNBC: chips fall on the export package; S&P cuts Nvidia to AA-</a> · <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: US-China trade truce extended to July 10</a></p></li>
+          <li><span class="tk down" data-ticker="AMD" data-pct="-6.2"><b>AMD</b> −6.2%</span><p>A named partner in OpenAI's Voyager; it fell with the export package. <a href="https://openai.com/index/voyager/">OpenAI: Voyager and GPT-Ada</a></p></li>
+          <li><span class="tk down" data-ticker="688256.SS" data-pct="-9.1"><b>688256.SS</b> −9.1%</span><p>No company news; China's chip names fell alongside US ones.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-4">
+        <div class="layer-head">
+          <h3 class="down" data-layer="4" data-pct="-10.0">Equipment<span class="p">−10.0%</span></h3>
+          <span class="tks"><span class="tk down" data-ticker="ASML" data-pct="-6.3"><b>Best</b> ASML −6.3%</span> <span class="tk down" data-ticker="AXTI" data-pct="-14.6"><b>Worst</b> AXTI −14.6%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="AXTI" data-pct="-14.6"><b>AXTI</b> −14.6%</span><p>No company news. It fell most in the universe's chip chain as the bill passed and Beijing threatened countermeasures; its indium phosphide plants are in China. <a href="https://www.aljazeera.com/economy/2026/12/25/supply-chain-chaos-china-warns-us-against-signing-export-bill">Al Jazeera: China warns of supply-chain chaos if the US signs the export bill</a></p></li>
+          <li><span class="tk down" data-ticker="CAMT" data-pct="-12.1"><b>CAMT</b> −12.1%</span><p>No company news found. GS estimated it gets about 42% of revenue from China (Dec 3); it fell with the export package. <a href="https://www.nbcnews.com/business/economy/house-passes-ai-chip-export-limits-trump-nvidia-rcna615847">NBC News: House passes AI chip export limits aimed at Nvidia</a></p></li>
+          <li><span class="tk down" data-ticker="ACMR" data-pct="-11.9"><b>ACMR</b> −11.9%</span><p>No company news found. A China-exposed toolmaker; it fell with the export package. <a href="https://www.nbcnews.com/business/economy/house-passes-ai-chip-export-limits-trump-nvidia-rcna615847">NBC News: House passes AI chip export limits aimed at Nvidia</a></p></li>
+          <li><span class="tk down" data-ticker="ASML" data-pct="-6.3"><b>ASML</b> −6.3%</span><p>Said the vote changes nothing immediately and kept its 2027 capacity plan; will press to keep servicing China tools. <a href="https://investor.asml.com/news-releases/news-release-details/asml-statement-match-act">ASML: statement on the MATCH Act</a> · <a href="https://www.cnbc.com/2026/12/23/asml-ai-chip-export-bill-china.html">CNBC: ASML to lobby over servicing its China fleet</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-5">
+        <div class="layer-head">
+          <h3 class="down" data-layer="5" data-pct="-5.2">Foundry and packaging<span class="p">−5.2%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="005930.KS" data-pct="3.1"><b>Best</b> 005930.KS +3.1%</span> <span class="tk down" data-ticker="0981.HK" data-pct="-12.1"><b>Worst</b> 0981.HK −12.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="0981.HK" data-pct="-12.1"><b>0981.HK</b> −12.1%</span><p>No company news found. The bill names Chinese fabs as covered facilities; it fell with Hua Hong. <a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a></p></li>
+          <li><span class="tk up" data-ticker="005930.KS" data-pct="3.1"><b>005930.KS</b> +3.1%</span><p>TrendForce expects it to lead HBM revenue in 2027; Korea's Dec 1–20 chip exports rose 237.3%. <a href="https://www.trendforce.com/presscenter/news/20261224-13372.html">TrendForce: Samsung expected to lead HBM revenue in 2027</a> · <a href="https://www.koreaherald.com/article/10975513">Korea Herald (Yonhap): exports for Dec 1–20</a></p></li>
+          <li><span class="tk down" data-ticker="3711.TW" data-pct="-3.4"><b>3711.TW</b> −3.4%</span><p>Taiwan fell on Dec 23 on S&P's Nvidia cut and the bill. <a href="https://focustaiwan.tw/business/202612230016">Focus Taiwan: Taiex falls on S&P's Nvidia cut and the bill, Dec 23</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-6">
+        <div class="layer-head">
+          <h3 class="down" data-layer="6" data-pct="-2.2">Memory and storage<span class="p">−2.2%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="P" data-pct="5.3"><b>Best</b> P +5.3%</span> <span class="tk down" data-ticker="MU" data-pct="-5.7"><b>Worst</b> MU −5.7%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="P" data-pct="5.3"><b>P</b> +5.3%</span><p>No news found for the move; storage led memory for a second week.</p></li>
+          <li><span class="tk down" data-ticker="MU" data-pct="-5.7"><b>MU</b> −5.7%</span><p>TrendForce sees its HBM share rising to 23% from 21% in 2027; DDR5 2Gx8 spot fell 16% since early December. <a href="https://www.trendforce.com/presscenter/news/20261224-13372.html">TrendForce: Samsung expected to lead HBM revenue in 2027</a> · <a href="https://www.trendforce.com/news/2026/12/23/insights-memory-spot-price-update-dram-selling-pressure-mounts-as-ddr5-2gx8-prices-slide-16-since-early-december/">TrendForce: DDR5 2Gx8 spot down 16% since early December, Dec 23</a></p></li>
+          <li><span class="tk down" data-ticker="000660.KS" data-pct="-3.8"><b>000660.KS</b> −3.8%</span><p>TrendForce sees its HBM revenue share falling to 32% from 45% in 2027. <a href="https://www.trendforce.com/presscenter/news/20261224-13372.html">TrendForce: Samsung expected to lead HBM revenue in 2027</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-7">
+        <div class="layer-head">
+          <h3 class="down" data-layer="7" data-pct="-7.7">Networking and optics<span class="p">−7.7%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="ANET" data-pct="3.7"><b>Best</b> ANET +3.7%</span> <span class="tk down" data-ticker="300308.SZ" data-pct="-20.0"><b>Worst</b> 300308.SZ −20.0%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="300308.SZ" data-pct="-20.0"><b>300308.SZ</b> −20.0%</span><p>No company news found. Chinese optics fell on Dec 22 after the bill listed advanced optics and lasers for review. <a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a></p></li>
+          <li><span class="tk down" data-ticker="6869.HK" data-pct="-14.4"><b>6869.HK</b> −14.4%</span><p>No company news found; fell with Innolight on Dec 22. <a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a></p></li>
+          <li><span class="tk down" data-ticker="COHR" data-pct="-12.3"><b>COHR</b> −12.3%</span><p>No company news found; the bill's chokepoint review names advanced lasers. <a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a></p></li>
+          <li><span class="tk up" data-ticker="ANET" data-pct="3.7"><b>ANET</b> +3.7%</span><p>No news found; it rose while optics fell.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8a">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8a" data-pct="4.5">Servers and ODMs<span class="p">+4.5%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="SMCI" data-pct="6.2"><b>Best</b> SMCI +6.2%</span> <span class="tk up" data-ticker="2317.TW" data-pct="1.1"><b>Worst</b> 2317.TW +1.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="SMCI" data-pct="6.2"><b>SMCI</b> +6.2%</span><p>No company news found. Servers led the market on Dec 24, the day after the truce. <a href="https://www.cnbc.com/2026/12/24/us-china-trade-truce-lends-christmas-lift-to-stocks.html">CNBC: trade truce lends a Christmas lift to stocks</a></p></li>
+          <li><span class="tk up" data-ticker="HPE" data-pct="5.4"><b>HPE</b> +5.4%</span><p>No company news found; rose with the server makers. <a href="https://www.cnbc.com/2026/12/24/us-china-trade-truce-lends-christmas-lift-to-stocks.html">CNBC: trade truce lends a Christmas lift to stocks</a></p></li>
+          <li><span class="tk up" data-ticker="DELL" data-pct="4.4"><b>DELL</b> +4.4%</span><p>No company news found; rose with the server makers. <a href="https://www.cnbc.com/2026/12/24/us-china-trade-truce-lends-christmas-lift-to-stocks.html">CNBC: trade truce lends a Christmas lift to stocks</a></p></li>
+          <li><span class="tk up" data-ticker="2382.TW" data-pct="5.3"><b>2382.TW</b> +5.3%</span><p>Taiwan's server makers led the Taiex on Dec 24. <a href="https://focustaiwan.tw/business/202612240007">Focus Taiwan: Taiex rises, servers lead, Dec 24</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8b">
+        <div class="layer-head">
+          <h3 class="up" data-layer="8b" data-pct="1.4">Power, cooling and grid<span class="p">+1.4%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="TLN" data-pct="7.4"><b>Best</b> TLN +7.4%</span> <span class="tk down" data-ticker="OKLO" data-pct="-5.3"><b>Worst</b> OKLO −5.3%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="TLN" data-pct="7.4"><b>TLN</b> +7.4%</span><p>Cleared 7,827 MW in PJM's capped auction. See This week, item 3. <a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a></p></li>
+          <li><span class="tk up" data-ticker="VST" data-pct="6.3"><b>VST</b> +6.3%</span><p>Amazon's 20-year Beaver Valley agreement (Dec 21). See This week, item 3. <a href="https://www.sec.gov/Archives/edgar/data/0001692819/000114036126048913/ef20088225_ex99-1.htm">Vistra: 20-year Beaver Valley agreement with Amazon (SEC 8-K)</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8c">
+        <div class="layer-head">
+          <h3 class="down" data-layer="8c" data-pct="-2.6">Analog and power chips<span class="p">−2.6%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="MCHP" data-pct="4.3"><b>Best</b> MCHP +4.3%</span> <span class="tk down" data-ticker="SITM" data-pct="-9.6"><b>Worst</b> SITM −9.6%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="MCHP" data-pct="4.3"><b>MCHP</b> +4.3%</span><p>No company news found; rose after its Nasdaq-100 exit took effect on Dec 21.</p></li>
+          <li><span class="tk down" data-ticker="SITM" data-pct="-9.6"><b>SITM</b> −9.6%</span><p>No news found for the move.</p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-8d">
+        <div class="layer-head">
+          <h3 class="down" data-layer="8d" data-pct="-3.2">Data center real estate<span class="p">−3.2%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="EQIX" data-pct="1.8"><b>Best</b> EQIX +1.8%</span> <span class="tk down" data-ticker="CIFR" data-pct="-12.1"><b>Worst</b> CIFR −12.1%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="CIFR" data-pct="-12.1"><b>CIFR</b> −12.1%</span><p>No company news found for the move.</p></li>
+          <li><span class="tk down" data-ticker="WULF" data-pct="-5.0"><b>WULF</b> −5.0%</span><p>Its $5.25bn notes for the Anthropic campus are due to close Dec 28. <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-9">
+        <div class="layer-head">
+          <h3 class="up" data-layer="9" data-pct="0.9">Cloud and neoclouds<span class="p">+0.9%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="AMZN" data-pct="3.7"><b>Best</b> AMZN +3.7%</span> <span class="tk down" data-ticker="NBIS" data-pct="-10.4"><b>Worst</b> NBIS −10.4%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk down" data-ticker="NBIS" data-pct="-10.4"><b>NBIS</b> −10.4%</span><p>Cantor Fitzgerald cut it to Neutral on Dec 21; the worst name in the layer. <a href="https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html">CNBC: Nvidia's $70bn investment spree in 2026</a></p></li>
+          <li><span class="tk up" data-ticker="CRWV" data-pct="2.8"><b>CRWV</b> +2.8%</span><p>Gerstner said Altimeter bought back in (Dec 23). <a href="https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html">CNBC: Gerstner says Nvidia and CoreWeave are too cheap to ignore</a></p></li>
+          <li><span class="tk up" data-ticker="AMZN" data-pct="3.7"><b>AMZN</b> +3.7%</span><p>Signed 20 years of Beaver Valley nuclear with Vistra. <a href="https://www.sec.gov/Archives/edgar/data/0001692819/000114036126048913/ef20088225_ex99-1.htm">Vistra: 20-year Beaver Valley agreement with Amazon (SEC 8-K)</a></p></li>
+        </ul>
+      </div>
+      <div class="layer" id="layer-10-11">
+        <div class="layer-head">
+          <h3 class="up" data-layer="10-11" data-pct="1.6">Models, software and adoption<span class="p">+1.6%</span></h3>
+          <span class="tks"><span class="tk up" data-ticker="0100.HK" data-pct="18.3"><b>Best</b> 0100.HK +18.3%</span> <span class="tk down" data-ticker="2513.HK" data-pct="-7.6"><b>Worst</b> 2513.HK −7.6%</span></span>
+        </div>
+        <ul class="items">
+          <li><span class="tk up" data-ticker="0100.HK" data-pct="18.3"><b>0100.HK</b> +18.3%</span><p>No originator found for the move; the week's best name. GS has it at Buy (Dec 7) on its M4 model. Hong Kong AI names had rallied with Anthropic's index entry. <a href="https://www.thestandard.com.hk/finance/article/352002/Anthropic-slumps-on-first-day-in-Nasdaq-100-as-index-driven-support-put-to-test">Reuters (via The Standard): Anthropic slumps on its first Nasdaq-100 day</a></p></li>
+          <li><span class="tk down" data-ticker="2513.HK" data-pct="-7.6"><b>2513.HK</b> −7.6%</span><p>No company news found; it fell while MiniMax rose.</p></li>
+          <li><span class="tk up" data-ticker="MDB" data-pct="4.3"><b>MDB</b> +4.3%</span><p>No news found for the move.</p></li>
+          <li><span class="tk up" data-ticker="NOW" data-pct="1.0"><b>NOW</b> +1.0%</span><p>Anthropic shipped Opus 5.6 and Sonnet 5.6 at unchanged prices on Dec 21 and made Sonnet the free-tier default; software was mixed. <a href="https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6">Anthropic: Claude Opus 5.6 and Sonnet 5.6</a> · <a href="https://www.cnbc.com/2026/12/23/anthropic-claude-opus-sonnet-5-6-ai-adoption.html">CNBC: Anthropic's new models and the AI adoption debate</a></p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h"><svg class="si" aria-hidden="true"><use href="#i-calendar"/></svg>Coming up</h2>
+    <div class="row"><span class="when">Dec 28</span><span>US markets reopen. TeraWulf's $5.25bn notes are due to close. <a href="https://www.nyse.com/markets/hours-calendars">NYSE: holidays and trading hours</a> · <a href="https://www.sec.gov/Archives/edgar/data/0001083301/000162828026079803/tectonic-exx991pressreleas.htm">TeraWulf: prices $5.25bn of senior secured notes (SEC)</a></span></div>
+    <div class="row"><span class="when">Dec 28 – Jan 2</span><span>Trump signs the chip export package; China's response, and whether rare-earth licensing returns. <a href="https://www.cbsnews.com/news/trump-says-he-will-sign-export-controls-bill-into-law/">CBS News: Trump says he will sign the export controls bill</a> · <a href="https://www.aljazeera.com/economy/2026/12/25/supply-chain-chaos-china-warns-us-against-signing-export-bill">Al Jazeera: China warns of supply-chain chaos if the US signs the export bill</a></span></div>
+    <div class="row"><span class="when">Jan 1</span><span>Korea's full-December exports: the cleanest read on memory volumes into 2027. <a href="https://www.koreatimes.co.kr/economy/others/20261211/exports-up-83-in-first-10-days-of-dec">Korea Times: exports up 83% in the first 10 days of December</a></span></div>
+    <div class="row"><span class="when">Jan 7</span><span>Applied Digital earnings: EPS estimate −$0.38, revenue estimate $166.4m. Listen for new leases, MW energized and how it funds the next campus.</span></div>
+    <div class="row"><span class="when">Jan 8</span><span>December jobs report, the input to January's Fed meeting after December's hike. <a href="https://www.bls.gov/schedule/news_release/empsit.htm">BLS: Employment Situation release schedule</a></span></div>
+    <div class="row"><span class="when">Jan 10</span><span>The US pause on the rule covering blacklisted firms' subsidiaries lapses unless extended. TSMC's December sales are due around now. <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: US-China trade truce extended to July 10</a></span></div>
+    <div class="row"><span class="when">Jan 29</span><span>PJM's requested date for FERC to rule on backstop procurement; Senate Banking's requested date for Nvidia's board. <a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a></span></div>
+  </section>
+
+  <section class="sources" aria-labelledby="src-h">
+    <h2 id="src-h"><svg class="si" aria-hidden="true"><use href="#i-news"/></svg>All sources this week</h2>
+    <div>
+      <h3>Filings, releases and data</h3>
+      <ul>
+        <li><a href="https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm">Congress: S. 6088, Export Controls Modernization Act of 2026, enrolled text</a> <span class="why"> — the export package as passed.</span></li>
+        <li><a href="https://investor.asml.com/news-releases/news-release-details/asml-statement-match-act">ASML: statement on the MATCH Act</a> <span class="why"> — ASML on MATCH.</span></li>
+        <li><a href="https://openai.com/index/voyager/">OpenAI: Voyager and GPT-Ada</a> <span class="why"> — GPT-Ada's CPU design.</span></li>
+        <li><a href="https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6">Anthropic: Claude Opus 5.6 and Sonnet 5.6</a> <span class="why"> — Anthropic's new models.</span></li>
+        <li><a href="https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/">PJM: capacity auction underscores urgent need for new supply, Dec 22</a> <span class="why"> — PJM's auction result.</span></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/0001692819/000114036126048913/ef20088225_ex99-1.htm">Vistra: 20-year Beaver Valley agreement with Amazon (SEC 8-K)</a> <span class="why"> — Amazon's Beaver Valley deal.</span></li>
+        <li><a href="https://www.trendforce.com/presscenter/news/20261223-13370.html">TrendForce: 2027 AI server shipment growth revised to 28–29%</a> <span class="why"> — TrendForce's AI server cut.</span></li>
+        <li><a href="https://www.trendforce.com/presscenter/news/20261224-13372.html">TrendForce: Samsung expected to lead HBM revenue in 2027</a> <span class="why"> — the HBM share shift.</span></li>
+        <li><a href="https://www.trendforce.com/news/2026/12/23/insights-memory-spot-price-update-dram-selling-pressure-mounts-as-ddr5-2gx8-prices-slide-16-since-early-december/">TrendForce: DDR5 2Gx8 spot down 16% since early December, Dec 23</a> <span class="why"> — memory spot prices.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Reporting</h3>
+      <ul>
+        <li><a href="https://www.nbcnews.com/business/economy/house-passes-ai-chip-export-limits-trump-nvidia-rcna615847">NBC News: House passes AI chip export limits aimed at Nvidia</a> <span class="why"> — the House vote.</span></li>
+        <li><a href="https://www.cbsnews.com/news/trump-says-he-will-sign-export-controls-bill-into-law/">CBS News: Trump says he will sign the export controls bill</a> <span class="why"> — Trump will sign.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">CNBC: US-China trade truce extended to July 10</a> <span class="why"> — the truce extension.</span></li>
+        <li><a href="https://www.aljazeera.com/economy/2026/12/25/supply-chain-chaos-china-warns-us-against-signing-export-bill">Al Jazeera: China warns of supply-chain chaos if the US signs the export bill</a> <span class="why"> — Beijing's warning.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/23/asml-ai-chip-export-bill-china.html">CNBC: ASML to lobby over servicing its China fleet</a> <span class="why"> — ASML's China fleet.</span></li>
+        <li><a href="https://www.powermag.com/pjm-capacity-shortfall-surges-to-16-3-gw-in-third-consecutive-auction-to-miss-reliability-target/">POWER Magazine: PJM shortfall surges to 16.3 GW in a third auction to miss its target</a> <span class="why"> — the auction in full.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html">CNBC: Nvidia's $70bn investment spree in 2026</a> <span class="why"> — Nvidia's $70bn of investments.</span></li>
+        <li><a href="https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html">CNBC: chips fall on the export package; S&P cuts Nvidia to AA-</a> <span class="why"> — S&P's Nvidia cut.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Analysis and views</h3>
+      <ul>
+        <li><a href="https://www.insideglobaltech.com/2026/12/23/congress-passes-tighter-chip-export-controls-in-final-hours-of-119th-congress/">Covington (Inside Global Tech): Congress passes tighter chip export controls</a> <span class="why"> — the bill section by section.</span></li>
+        <li><a href="https://futurumgroup.com/insights/gpt-ada-rehashes-a-solved-cpu-design-problem-can-it-reach-the-chip-backend/">Futurum (Brendan Burke): GPT-Ada rehashes a solved CPU design problem</a> <span class="why"> — the case that EDA keeps the back end.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Prices are weekly moves to the Dec 24 close (Asian names to their last session), as of 2026-12-27 12:00 ET. Layer moves are equal-weight averages of the names in each layer.</p>
+    <p>Compiled by AI agents working from a human investor's framework. Please read as a starting point for your own research, not as investment advice. Reads are the agents' judgement; facts link to their source.</p>
+  </footer>
+
+</div>
+</body>
+</html>
