@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 板块早盘速览 · 2026年12月31日</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --ink: #111827; --muted: #586174; --faint: #dfe3ea;
+    --accent: #2447b3; --accent-soft: #e8edfb; --read: #0f5f4a; --pill-bg: #eef1f6;
+    --up: #0b7a4b; --up-bg: #e3f4ea; --down: #b42318; --down-bg: #fbe9e7; --flat: #586174; --flat-bg: #eef1f6;
+    --tile-ring: rgba(17, 24, 39, 0.08);
+    --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0e1117; --surface: #161b24; --ink: #e6e9ef; --muted: #9aa3b4; --faint: #2a3140;
+      --accent: #93a9ff; --accent-soft: #1d2640; --read: #6fd3b3; --pill-bg: #1e2532;
+      --up: #5fd39a; --up-bg: #12301f; --down: #ff8a7a; --down-bg: #3a1a16; --flat: #9aa3b4; --flat-bg: #1e2532;
+      --tile-ring: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; padding: 32px 16px 56px; }
+  .page { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  p { margin: 0; }
+  .mono, .meta, .date, .src, .who { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); }
+
+  /* Masthead */
+  header { display: grid; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 38px); line-height: 1.05; margin: 0; text-wrap: balance; }
+  .deck { color: var(--muted); max-width: 62ch; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 14px; }
+  .si { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 6px; }
+
+  /* Ticker chips: every number here is copied from market.json */
+  .tks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk { display: inline-flex; align-items: baseline; gap: 6px; padding: 1px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+        font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--flat-bg); color: var(--flat); }
+  .tk.up { background: var(--up-bg); color: var(--up); }
+  .tk.down { background: var(--down-bg); color: var(--down); }
+  .tk b { font-weight: 600; color: var(--ink); }
+
+  /* Market bar and chain strip */
+  .market { display: grid; gap: 10px; }
+  .market .label { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .lyr { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; text-decoration: none; background: var(--flat-bg); color: var(--flat); border: 1px solid transparent; }
+  .lyr:hover { border-color: currentColor; }
+  .lyr.up { background: var(--up-bg); color: var(--up); }
+  .lyr.down { background: var(--down-bg); color: var(--down); }
+  .lyr .n { font-size: 12px; line-height: 1.25; color: var(--ink); }
+  .lyr .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Source tile, kicker, pill */
+  .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; display: inline-grid; place-items: center; box-shadow: inset 0 0 0 1px var(--tile-ring);
+          background: #1f2937; color: #fff; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+  .logo.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+  .logo svg { width: 16px; height: 16px; }
+  .t-filing { background: #003e6b; } .t-data { background: #0f766e; } .t-scoop { background: #7c3aed; } .t-analysis { background: #b45309; }
+  .t-social { background: #be185d; } .t-company { background: #24292f; } .t-policy { background: #b42318; } .t-cal { background: var(--accent); color: var(--surface); }
+  .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .who b { color: var(--ink); font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--pill-bg); color: var(--muted);
+          font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* This week */
+  .top { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px 22px 8px; }
+  .top ol { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+  .top li { counter-increment: rank; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; padding-block: 16px; border-top: 1px solid var(--faint); }
+  .top li:first-child { border-top: 0; padding-top: 0; }
+  .top li::before { content: counter(rank); font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--accent); }
+  .top h3 { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  .top .body { display: grid; gap: 8px; }
+  .top .body p { max-width: 66ch; }
+  .read { color: var(--read); font-weight: 500; }
+  .read b, .look b { font-weight: 600; }
+  .look { font-size: 15px; }
+  .src { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+  /* The trend */
+  .trend { display: grid; gap: 18px; }
+  .trend h2 { margin: 0; }
+  .thread { background: var(--surface); border: 1px solid var(--faint); border-radius: 6px; padding: 22px; display: grid; gap: 12px; }
+  .thread .q { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .thread p { max-width: 66ch; }
+  .lean { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .lean b { color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .against { border-left: 3px solid var(--down); padding: 2px 0 2px 12px; }
+  .against b { color: var(--down); font-weight: 600; }
+  .sub { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 -4px; }
+  .qs { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 66ch; }
+  .reading { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .reading li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 14px; padding-top: 12px; border-top: 1px solid var(--faint); }
+  .reading .step { grid-row: span 2; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 3px; }
+  .reading a { font-weight: 500; }
+  .reading .why { font-size: 14.5px; color: var(--muted); }
+
+  .score { border: 1px solid var(--faint); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+  .score .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+  .verdict { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .verdict.held { color: var(--up); } .verdict.wrong { color: var(--down); } .verdict.open { color: var(--muted); }
+
+  /* Also this week */
+  .layers { display: grid; gap: 26px; }
+  .layer { display: grid; gap: 10px; scroll-margin-top: 16px; }
+  .layer + .layer { padding-top: 24px; border-top: 1px solid var(--faint); }
+  .layer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .layer h3 { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0; }
+  .layer h3 .p { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .layer h3.up .p { color: var(--up); } .layer h3.down .p { color: var(--down); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .items li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+  .items .tk { justify-self: start; margin-top: 2px; }
+  .items p { max-width: 62ch; }
+  .quiet { color: var(--muted); font-style: italic; }
+
+  /* Coming up */
+  .ahead { background: var(--accent-soft); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; }
+  .ahead h2 { margin: 0; }
+  .ahead .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
+  .ahead .when { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding-top: 3px; }
+
+  /* Sources */
+  .sources { display: grid; gap: 14px; border-top: 1px solid var(--faint); padding-top: 20px; }
+  .sources h2 { margin: 0; }
+  .sources h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px; }
+  .sources ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14.5px; }
+  .sources .why { color: var(--muted); }
+
+  footer { font-size: 13.5px; color: var(--muted); display: grid; gap: 4px; }
+
+  @media (max-width: 520px) {
+    .top { padding: 18px 16px 4px; }
+    .top li { grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; }
+    .top h3 { font-size: 19px; }
+    .thread { padding: 18px 16px; }
+    .thread .q { font-size: 21px; }
+    .reading li, .items li { grid-template-columns: 1fr; }
+    .reading .step { grid-row: auto; }
+  }
+</style>
+<style>
+  .lang { margin-left: auto; text-transform: none; letter-spacing: 0; display: inline-flex; border: 1px solid var(--line, #d0d5dd); border-radius: 999px; overflow: hidden; }
+  .lang a, .lang b { padding: 2px 12px; text-decoration: none; font-weight: 500; }
+  .lang b { background: var(--ink, #111); color: var(--bg, #fff); }
+  .page { gap: 32px; }
+  .debates { display: grid; gap: 10px; }
+  .debates .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 14px; border-top: 1px solid var(--faint); padding-top: 10px; }
+  .debates .row:first-of-type { border-top: 0; padding-top: 0; }
+  .dir { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dir.bull { color: var(--up); } .dir.bear { color: var(--down); } .dir.neutral { color: var(--muted); }
+  .nav { display: flex; gap: 16px; font-family: var(--mono); font-size: 12.5px; }
+  @media (max-width: 520px) { .debates .row { grid-template-columns: 1fr; } }
+</style>
+<style>
+  body, h1, h2, h3, .top h3 { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+  h2, .meta, .market .label { letter-spacing: 0.04em; }
+  h1 { line-height: 1.2; } .top h3 { line-height: 1.35; } body { line-height: 1.7; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g></symbol>
+</defs></svg>
+
+<div class="page">
+
+  <header>
+    <div class="meta">
+      <span>AI 板块日报 · 早盘速览</span>
+      <span>周四 · 2026年12月31日</span>
+      <span class="lang" role="navigation" aria-label="Language"><a href="index.html" lang="en">EN</a><b>中文</b></span>
+    </div>
+    <h1>伊朗传闻推动 10年期美债收益率升破 5.1% · 铜关税冲击电网原材料 · 特朗普在芯片法生效前夜泼冷水</h1>
+    <p class="deck">标题约 20 秒读完，全页约 4 分钟。美股为相对周三收盘价的盘前涨跌幅；台北和上海为今日收盘，欧洲为盘中涨跌幅。东京、首尔和香港休市。</p>
+
+    <div class="market" aria-label="隔夜与盘前产业链 · 各环节等权平均涨跌幅">
+      <div class="tks">
+        <span class="tk down" data-ticker="SPY" data-pct="-0.4"><b>标普 500</b> −0.4%</span> <span class="tk down" data-ticker="QQQ" data-pct="-0.5"><b>纳斯达克 100</b> −0.5%</span> <span class="tk down" data-ticker="SMH" data-pct="-0.7"><b>半导体 (SMH)</b> −0.7%</span> <span class="tk down" data-ticker="NVDA" data-pct="-0.9"><b>NVDA</b> −0.9%</span> <span class="tk down" data-ticker="MSFT" data-pct="-0.5"><b>MSFT</b> −0.5%</span> <span class="tk down" data-ticker="MU" data-pct="-1.7"><b>MU</b> −1.7%</span>
+      </div>
+      <span class="label">隔夜与盘前产业链 · 各环节等权平均涨跌幅</span>
+      <div class="chain">
+        <span class="lyr down" data-layer="1-2" data-pct="-0.7"><span class="n">EDA 与 IP</span><span class="p">−0.7%</span></span>
+        <span class="lyr down" data-layer="3" data-pct="-0.9"><span class="n">芯片设计</span><span class="p">−0.9%</span></span>
+        <span class="lyr down" data-layer="4" data-pct="-1.2"><span class="n">半导体设备</span><span class="p">−1.2%</span></span>
+        <span class="lyr down" data-layer="5" data-pct="-0.1"><span class="n">晶圆代工与封装</span><span class="p">−0.1%</span></span>
+        <span class="lyr down" data-layer="6" data-pct="-1.0"><span class="n">存储</span><span class="p">−1.0%</span></span>
+        <span class="lyr down" data-layer="7" data-pct="-1.2"><span class="n">网络与光通信</span><span class="p">−1.2%</span></span>
+        <span class="lyr down" data-layer="8a" data-pct="-1.1"><span class="n">服务器与 ODM</span><span class="p">−1.1%</span></span>
+        <span class="lyr down" data-layer="8b" data-pct="-0.8"><span class="n">电力、散热与电网</span><span class="p">−0.8%</span></span>
+        <span class="lyr down" data-layer="8c" data-pct="-0.8"><span class="n">模拟与功率芯片</span><span class="p">−0.8%</span></span>
+        <span class="lyr down" data-layer="8d" data-pct="-0.6"><span class="n">数据中心地产</span><span class="p">−0.6%</span></span>
+        <span class="lyr down" data-layer="9" data-pct="-0.9"><span class="n">云与新型算力云</span><span class="p">−0.9%</span></span>
+        <span class="lyr" data-layer="10-11" data-pct="0.0"><span class="n">模型、软件与应用</span><span class="p">0.0%</span></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="top" aria-labelledby="top-h">
+    <h2 id="top-h">开盘前</h2>
+    <ol>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">CRWV</span>
+              <span class="who"><b>债市、油市</b> · 12月31日上午 3:51</span>
+              <span class="pill">云与新型算力云</span>
+            </div>
+            <h3>伊朗打击传闻推动 10年期美债收益率升破 5.1%；AI 借债方走低</h3>
+          </div>
+          <p>《纽约时报》报道，白宫正在考虑对伊朗发动新一轮打击；布伦特原油上涨 5.9%，至 89.31 美元。10年期美债收益率上升 8 个基点，至 5.139%，据 LSEG 数据，有望创 2000 年以来最高的年终水平。</p>
+          <div class="tks"><span class="tk down" data-ticker="CRWV" data-pct="-1.3"><b>CRWV</b> −1.3%</span> <span class="tk down" data-ticker="NBIS" data-pct="-1.1"><b>NBIS</b> −1.1%</span> <span class="tk down" data-ticker="IREN" data-pct="-1.3"><b>IREN</b> −1.3%</span> <span class="tk down" data-ticker="CIFR" data-pct="-1.4"><b>CIFR</b> −1.4%</span> <span class="tk down" data-ticker="ORCL" data-pct="-0.9"><b>ORCL</b> −0.9%</span></div>
+          <p class="read"><b>解读：</b> 纪要公布一天后，利率下限又因另一个原因抬高。靠债务建设的公司首当其冲；这轮盘面里没有 AI 消息。</p>
+          <p class="look"><b>关注：</b> <b>ORCL</b> 借钱购买 OpenAI 的芯片。</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/31/treasury-yields-iran-war.html">CNBC: 10-year yield jumps above 5.1% as oil rallies on Iran report</a> · <a href="https://www.cnbc.com/2026/12/31/oil-price-trump-iran-war-2026.html">CNBC: Oil jumps 6% on report Trump weighs new Iran strikes</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">VRT</span>
+              <span class="who"><b>白宫</b> · 12月31日盘前</span>
+              <span class="pill">电力、散热与电网</span>
+            </div>
+            <h3>周五起征 15% 铜关税；电网和散热的原材料更贵</h3>
+          </div>
+          <p>特朗普宣布自 1月1日起对进口精炼铜征收 15% 关税，2028 年升至 30%。美国铜期货上涨 11%；自由港麦克莫兰盘前涨超 13%。</p>
+          <div class="tks"><span class="tk down" data-ticker="VRT" data-pct="-1.1"><b>VRT</b> −1.1%</span> <span class="tk down" data-ticker="ETN" data-pct="-0.4"><b>ETN</b> −0.4%</span> <span class="tk down" data-ticker="GEV" data-pct="-1.0"><b>GEV</b> −1.0%</span> <span class="tk down" data-ticker="PWR" data-pct="-0.4"><b>PWR</b> −0.4%</span> <span class="tk down" data-ticker="BE" data-pct="-1.5"><b>BE</b> −1.5%</span></div>
+          <p class="read"><b>解读：</b> 建设环节的布线、开关设备和散热又多一项成本。积压订单充足的公司应能转嫁；四季度财报时留意固定价格合同。</p>
+          <p class="look"><b>关注：</b> <b>PWR</b> 电网承包商；铜贯穿其工程。</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/30/stock-market-today-live-updates.html">CNBC: Markets live, Dec 30-31</a></div>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <div>
+            <div class="kicker">
+              <span class="logo t-company" aria-hidden="true">TSM</span>
+              <span class="who"><b>台北、华盛顿</b> · 12月31日台北收盘</span>
+              <span class="pill">晶圆代工与封装</span>
+            </div>
+            <h3>特朗普称芯片管制是通向战争之路，法案生效前夜；台北走低</h3>
+          </div>
+          <p>据 Axios 和《华尔街日报》报道，特朗普对共和党人表示，收紧出口管制会让中国入侵台湾“不可避免”。该法周五生效。台湾加权指数下跌 0.62%，但 2026 年全年点数涨幅创纪录；创意电子领涨，因 ASIC 业务上涨 220%。</p>
+          <div class="tks"><span class="tk up" data-ticker="TSM" data-pct="0.6"><b>TSM</b> +0.6%</span> <span class="tk up" data-ticker="2454.TW" data-pct="0.5"><b>2454.TW</b> +0.5%</span> <span class="tk down" data-ticker="2382.TW" data-pct="-1.9"><b>2382.TW</b> −1.9%</span> <span class="tk down" data-ticker="NVDA" data-pct="-0.9"><b>NVDA</b> −0.9%</span> <span class="tk down" data-ticker="LRCX" data-pct="-0.9"><b>LRCX</b> −0.9%</span></div>
+          <p class="read"><b>解读：</b> 总统不喜欢自己放行的这部法律，执行力度可能偏软。台北这一年说明，吃到涨幅的不只是英伟达，还有 ASIC 厂商。</p>
+          <p class="look"><b>关注：</b> <b>AVGO</b> 美国 ASIC 龙头，与创意电子同受云厂商需求驱动。</p>
+          <div class="src"><a href="https://www.cnbc.com/2026/12/31/china-taiwan-military-us-pentagon-report.html">CNBC: China rehearsed keeping US forces out of a Taiwan conflict, Pentagon says</a> · <a href="https://focustaiwan.tw/business/202612310010">Focus Taiwan: Taiwan shares close down 0.62%</a> · <a href="https://focustaiwan.tw/business/202612310021">Focus Taiwan: Taiwan stocks end 2026 with record gains</a></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+
+  <section aria-labelledby="mov-h">
+    <h2 id="mov-h"><svg class="si" aria-hidden="true"><use href="#i-bolt"/></svg>异动</h2>
+    <ul class="items">
+      <li><span class="tk up" data-ticker="DDOG" data-pct="1.6"><b>DDOG</b> +1.6%</span><p>未找到推动此次波动的消息。</p></li>
+      <li><span class="tk up" data-ticker="DLR" data-pct="0.7"><b>DLR</b> +0.7%</span><p>未找到推动此次波动的消息。</p></li>
+      <li><span class="tk up" data-ticker="TSM" data-pct="0.6"><b>TSM</b> +0.6%</span><p>无公司消息；台北当日下跌。 <a href="https://focustaiwan.tw/business/202612310010">Focus Taiwan: Taiwan shares close down 0.62%</a></p></li>
+      <li><span class="tk up" data-ticker="2454.TW" data-pct="0.5"><b>2454.TW</b> +0.5%</span><p>未找到消息；台湾加权指数下跌，它却上涨。 <a href="https://focustaiwan.tw/business/202612310010">Focus Taiwan: Taiwan shares close down 0.62%</a></p></li>
+      <li><span class="tk up" data-ticker="SNOW" data-pct="0.5"><b>SNOW</b> +0.5%</span><p>未找到推动此次波动的消息。</p></li>
+      <li><span class="tk down" data-ticker="AXTI" data-pct="-3.0"><b>AXTI</b> −3.0%</span><p>未找到推动此次波动的消息。</p></li>
+      <li><span class="tk down" data-ticker="ONTO" data-pct="-2.8"><b>ONTO</b> −2.8%</span><p>未找到推动此次波动的消息。</p></li>
+      <li><span class="tk down" data-ticker="CAMT" data-pct="-2.1"><b>CAMT</b> −2.1%</span><p>未找到推动此次波动的消息。</p></li>
+      <li><span class="tk down" data-ticker="AAOI" data-pct="-2.1"><b>AAOI</b> −2.1%</span><p>未找到推动此次波动的消息。</p></li>
+      <li><span class="tk down" data-ticker="ALMU" data-pct="-2.0"><b>ALMU</b> −2.0%</span><p>未找到推动此次波动的消息。</p></li>
+    </ul>
+  </section>
+
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h"><svg class="si" aria-hidden="true"><use href="#i-calendar"/></svg>今日</h2>
+    <div class="row"><span class="when">开盘前</span><span>每周初请失业金人数。标的池公司无财报。 <a href="https://abcnews.com/Business/wireStory/federal-reserve-minutes-dominate-holiday-shortened-week-providing-139184244">AP via ABC News: Fed minutes dominate short week</a></span></div>
+    <div class="row"><span class="when">下午 2:00</span><span>2026 年最后一个交易日，债市提前收盘；看 10年期收益率能否守住 5.1%。 <a href="https://www.sifma.org/resources/general/holiday-schedule/">SIFMA: US holiday schedule</a> · <a href="https://www.cnbc.com/2026/12/31/treasury-yields-iran-war.html">CNBC: 10-year yield jumps above 5.1% as oil rallies on Iran report</a></span></div>
+    <div class="row"><span class="when">1月1日（周五）</span><span>美国休市。芯片出口法与铜关税生效；关注北京的回应。 <a href="https://spectrumlocalnews.com/snplus/politics/2026/12/28/chip-export-controls-to-become-law-without-trump-signature">AP via Spectrum News: Chip export law without Trump's signature</a> · <a href="https://www.cnbc.com/2026/12/30/stock-market-today-live-updates.html">CNBC: Markets live, Dec 30-31</a></span></div>
+    <div class="row"><span class="when">1月4日（周一）</span><span>韩国重新开市：这是 SK 海力士和三星在该法下的首次表态。 <a href="https://www.koreatimes.co.kr/economy/20261230/kospi-ends-year-on-weak-note-kosdaq-jumps-on-battery-biotech-stocks">Korea Times: Kospi ends year on weak note</a></span></div>
+  </section>
+
+  <footer>
+    <p class="nav"><a href="../../">全部速览</a><a href="https://weekly.aifund.cc/">AI 板块周报</a></p>
+    <p>美股价格为相对周三收盘价的盘前中间价，数据截至 2026-12-31 07:30（美东时间）；亚洲与欧洲为各自交易时段。各环节涨跌幅为该环节内个股的等权平均。</p>
+    <p>由 AI 智能体依据一位人类投资者的框架编写。请作为您自行研究的起点阅读，不构成投资建议。“解读”为智能体的判断；事实均链接至来源。 今晨无报价：8035.T, 6857.T, 005930.KS, 000660.KS, 6501.T, 0100.HK, 2513.HK, 6869.HK, 9698.HK, 0981.HK, 1347.HK, 0020.HK。</p>
+  </footer>
+
+</div>
+</body>
+</html>
